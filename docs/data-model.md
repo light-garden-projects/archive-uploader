@@ -37,11 +37,11 @@ Items are private until someone marks them publishable. Keep it that way.
 ## Adding a field
 
 1. **[`types.ts`](../src/types/types.ts):** add it to the entity's type and to `ENTITY_FIELD_REGISTRY`. This makes it available for editing.
-2. **`TypeColumns`, same file:** add it only if new workbooks should start with the column. Otherwise the column is created when a value is first saved.
-3. **[`field-groups.ts`](../src/config/field-groups.ts):** add it to a group. **A field in no group doesn't appear in the edit form.**
+2. **`TypeColumns`, same file:** add it only if new workbooks should start with the column. Otherwise the column is created when a value is first saved. The help site's contribution packs always include every registered field.
+3. **[`field-groups.ts`](../src/config/field-groups.ts):** add it to a group. **A field in no group doesn't appear in the edit form**, apart from a few with special handling in `ItemEditForm.tsx`, such as `isRef_image`.
 4. **[`field-labels.ts`](../src/config/field-labels.ts):** add a label and description. The help site uses these too.
 5. **If it's a reference:** set its list in [`field-vocabularies.ts`](../src/config/field-vocabularies.ts), and add it to `MULTI_SELECT_FIELDS` if it takes several.
-6. **Optional:** column width in `table-column-layout.ts`, automatic value in `field-rules.ts`.
+6. **Optional:** column width in `table-column-layout.ts` (keys must be lowercase or they're ignored), automatic value in `field-rules.ts`.
 7. **If it uses a new prefix:** add the prefix to `CONTEXT_SHEET` in `types.ts`.
 8. Run `npm run check` and `npm run help:build`.
 
