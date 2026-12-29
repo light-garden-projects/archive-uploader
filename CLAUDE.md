@@ -21,6 +21,7 @@ Electron, React and TypeScript desktop app for describing files in an archive fo
 
 - Work is tracked in GitHub Issues. Use `gh`.
 - Branch from `main` (`feat/…`, `fix/…`, `chore/…`, `docs/…`), open a PR and link the issue. Dan reviews and merges.
+- Open one PR at a time, always against `main`. Don't stack PRs unless asked.
 - Commit messages start with `feat:`, `fix:`, `chore:`, `refactor:`, `docs:` or `ci:`.
 - Update the docs in the same PR as the behaviour they describe.
 
