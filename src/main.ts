@@ -10,6 +10,7 @@ import {
   shell,
 } from 'electron'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import fs from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import * as XLSX from 'xlsx'
@@ -34,6 +35,12 @@ import {
   STATIC_SITE_DIR_NAME,
 } from './helpers/static-site-export'
 import { pushStaticSite } from './helpers/static-site-push'
+import { fileRangeResponse } from './helpers/file-range'
+import {
+  LOCAL_FILE_SCHEME,
+  localFileUrlToFileUrl,
+} from './helpers/local-file-url'
+import { resolveFfmpegPath } from './helpers/ffmpeg-path'
 import type { Crate } from './helpers/publication-view'
 import { isMultiSelectField } from './config/field-vocabularies'
 import { applyFieldRules } from './config/field-rules'
@@ -53,13 +60,22 @@ import {
 import { updateElectronApp } from 'update-electron-app'
 import contextMenu from 'electron-context-menu'
 import ffmpeg from 'fluent-ffmpeg'
-import ffmpegPath from 'ffmpeg-static'
 import sharp from 'sharp'
 import dotenv from 'dotenv'
 
 // Must be called before app is ready
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'localfile', privileges: { secure: true, supportFetchAPI: true } },
+  {
+    scheme: LOCAL_FILE_SCHEME,
+    // `stream`: without it, media that has an audio track fails to play.
+    // `standard`: without it, media loaded in more than one part fails.
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true,
+    },
+  },
 ])
 import Store from 'electron-store'
 
@@ -279,55 +295,14 @@ function resolveMapboxToken(): string | null {
   return null
 }
 
-const FFMPEG_BINARY_NAME =
-  process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'
-
-function resolveFfmpegPath(): string | null {
-  const candidates: string[] = []
-
-  if (process.env.FFMPEG_PATH) {
-    candidates.push(path.resolve(process.env.FFMPEG_PATH))
-  }
-
-  if (typeof ffmpegPath === 'string' && ffmpegPath.trim()) {
-    candidates.push(path.resolve(ffmpegPath))
-  }
-
-  if (app.isPackaged) {
-    candidates.push(
-      path.join(
-        process.resourcesPath,
-        'app.asar.unpacked',
-        'node_modules',
-        'ffmpeg-static',
-        FFMPEG_BINARY_NAME,
-      ),
-    )
-  } else {
-    candidates.push(
-      path.join(
-        process.cwd(),
-        'node_modules',
-        'ffmpeg-static',
-        FFMPEG_BINARY_NAME,
-      ),
-    )
-  }
-
-  for (const candidate of candidates) {
-    try {
-      if (fs.existsSync(candidate)) {
-        return candidate
-      }
-    } catch {
-      // Ignore candidate path errors and continue to next fallback.
-    }
-  }
-
-  return null
-}
-
-const resolvedFfmpegPath = resolveFfmpegPath()
+const resolvedFfmpegPath = resolveFfmpegPath({
+  override: process.env.FFMPEG_PATH,
+  isPackaged: app.isPackaged,
+  resourcesPath: process.resourcesPath,
+  projectRoot: process.cwd(),
+  platform: process.platform,
+  arch: process.arch,
+})
 if (resolvedFfmpegPath) {
   ffmpeg.setFfmpegPath(resolvedFfmpegPath)
 } else {
@@ -491,8 +466,12 @@ const createWindow = () => {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.on('ready', () => {
-  protocol.handle('localfile', (request) => {
-    return net.fetch(request.url.replace(/^localfile:/, 'file:'))
+  protocol.handle(LOCAL_FILE_SCHEME, (request) => {
+    const fileUrl = localFileUrlToFileUrl(request.url)
+    const range = request.headers.get('range')
+    return range
+      ? fileRangeResponse(fileURLToPath(fileUrl), range)
+      : net.fetch(fileUrl)
   })
   if (process.platform === 'darwin' && isDev) {
     app.dock!.setIcon(path.join(process.cwd(), 'src/icons/logo.png'))
@@ -1777,7 +1756,7 @@ ipcMain.handle('get-video-preview-path', async (_event, filePath: string) => {
     return { previewPath: absolutePath, isProxy: false }
   }
 
-  const cacheDir = path.join(app.getPath('userData'), 'video-preview-cache')
+  const cacheDir = path.join(app.getPath('userData'), 'video-preview-cache-v2')
   await fs.promises.mkdir(cacheDir, { recursive: true })
 
   const cacheKey = toCacheKey(absolutePath, videoStat.mtimeMs)
@@ -1800,7 +1779,7 @@ ipcMain.handle('get-video-preview-path', async (_event, filePath: string) => {
         '-c:v libx264',
         '-preset veryfast',
         '-crf 28',
-        '-an',
+        '-c:a aac',
       ])
       .output(outputPath)
       .on('end', () => resolve())

@@ -10,7 +10,7 @@ Balachi is an Electron desktop app. It edits Excel metadata inside a folder the 
 | Preload | [`src/preload.ts`](../src/preload.ts) | Exposes `window.api`, the only bridge between the two |
 | Renderer | [`src/renderer.tsx`](../src/renderer.tsx) | React UI: `pages/`, `components/`, Redux in `ducks/` |
 
-The renderer never touches the disk. Images and media load through the custom `localfile` protocol.
+The renderer never touches the disk. Images and media load through the custom `localfile` protocol. Build those addresses with `toLocalFileUrl`, never by hand.
 
 ## Adding an IPC call
 
@@ -34,4 +34,12 @@ Each shared list (people, places, languages, licences, organisations, tags, coll
 
 ## Packaging
 
-Vite bundles everything except `sharp`, which `forge.config.ts` copies in and keeps outside the asar archive. Any other native binary needs the same treatment.
+Vite bundles everything except `sharp`, which `forge.config.ts` copies in and keeps outside the asar archive. Any other native module needs the same treatment, because the Vite plugin leaves `node_modules` out of the app.
+
+**ffmpeg** is a separate program, not a module:
+
+- `scripts/fetch-ffmpeg.ts` downloads a fixed, checksummed build into `vendor/`. It runs automatically on `npm start` and when packaging.
+- `extraResource` in `forge.config.ts` copies it into the app before signing.
+- After packaging, the build runs it, and fails if it's missing, broken or not redistributable.
+
+Check the licence before changing an ffmpeg build: `ffmpeg -L` must not mention "nonfree". The `ffmpeg-static` npm package fails this on Apple Silicon. Update `THIRD_PARTY_NOTICES.md` as well.

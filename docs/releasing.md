@@ -19,6 +19,16 @@ and notarised, and every artifact is attached to a single GitHub release.
 
 The `publish.yml` workflow then builds every platform and creates the release.
 
+## Try a build before releasing
+
+To sign, notarise and build a branch on every platform without releasing it:
+
+```
+gh workflow run publish.yml --ref <branch>
+```
+
+The apps are attached to the workflow run for 14 days. Do this after changing dependencies, `forge.config.ts` or anything about packaging.
+
 ## Check the release
 
 1. The Publish workflow succeeds on all three platforms: `gh run list --workflow publish.yml`

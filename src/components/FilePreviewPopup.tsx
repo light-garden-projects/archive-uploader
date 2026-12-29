@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import type { PreviewKind } from '../config/previewable-file-types'
 import PopupOverlay from './PopupOverlay'
 import './FilePreviewPopup.css'
+import { toLocalFileUrl } from '../helpers/local-file-url'
 
 interface FilePreviewPopupProps {
   isOpen: boolean
@@ -48,7 +49,7 @@ const FilePreviewPopup: React.FC<FilePreviewPopupProps> = ({
 
   const mediaUrl = useMemo(() => {
     const targetPath = previewKind === 'video' ? resolvedVideoPath : filePath
-    return `localfile://${targetPath}`
+    return toLocalFileUrl(targetPath)
   }, [filePath, previewKind, resolvedVideoPath])
 
   return (

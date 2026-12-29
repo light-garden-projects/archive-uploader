@@ -94,6 +94,9 @@ help-site/out/
 # Electron-Forge
 out/
 
+# ffmpeg, downloaded by scripts/fetch-ffmpeg.ts
+/vendor/
+
 # Scratch output from local debugging
 /tsc_*.txt
 /*_errors.txt

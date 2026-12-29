@@ -20,6 +20,7 @@ import {
   type ResizableColumn,
 } from '../helpers/use-column-resize'
 import './VirtualizedSheetTable.css'
+import { toLocalFileUrl } from '../helpers/local-file-url'
 
 const VIRTUAL_ROW_HEIGHT_PX = 72
 const VIRTUAL_OVERSCAN_ROWS = 10
@@ -282,11 +283,13 @@ export default function VirtualizedSheetTable({
                       getDepictionThumbnailRelativePath(depictionPath)
                     if (!thumbnailPath) return null
 
-                    const folderUrl = folder.replace(/\\/g, '/')
-                    const canonicalUrl = `localfile://${folderUrl}/${depictionPath.replace(/^[/\\]+/, '').replace(/\\/g, '/')}`
+                    const canonicalUrl = toLocalFileUrl(
+                      folder,
+                      depictionPath.replace(/^[/\\]+/, ''),
+                    )
                     return (
                       <ClickableImagePreview
-                        imageUrl={`localfile://${folderUrl}/${thumbnailPath}`}
+                        imageUrl={toLocalFileUrl(folder, thumbnailPath)}
                         popupImageUrl={canonicalUrl}
                         altText="Depiction Thumbnail"
                       />

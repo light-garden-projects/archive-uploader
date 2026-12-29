@@ -10,12 +10,29 @@ import { FusesPlugin } from '@electron-forge/plugin-fuses'
 import { FuseV1Options, FuseVersion } from '@electron/fuses'
 import { PublisherGithub } from '@electron-forge/publisher-github'
 
+import { fetchFfmpeg, verifyPackagedFfmpeg } from './scripts/fetch-ffmpeg'
+import { ffmpegBinaryName, vendoredFfmpegPath } from './src/helpers/ffmpeg-path'
+
+// The app's Resources folder inside a packaged build.
+const packagedResourcesPath = (outputPath: string, platform: string): string =>
+  platform === 'darwin'
+    ? path.join(outputPath, 'Balachi.app', 'Contents', 'Resources')
+    : path.join(outputPath, 'resources')
+
 const config: ForgeConfig = {
   packagerConfig: {
     // Unpack the entire @img scope so both the native .node addon and the
     // libvips .dylib/.dll shared libraries land in app.asar.unpacked/.
     // AutoUnpackNativesPlugin handles .node files; this pattern also covers .dylib/.dll.
     asar: { unpack: '**/@img/**' },
+    // Copied into the app's Resources folder before signing, so ffmpeg is signed
+    // with everything else. The Vite plugin leaves node_modules out of the app,
+    // so a binary there would never be packaged.
+    extraResource: [
+      vendoredFfmpegPath(process.cwd(), process.platform, process.arch),
+      'THIRD_PARTY_NOTICES.md',
+      'licenses/ffmpeg-GPL-3.0.txt',
+    ],
     icon: 'src/icons/logo',
     ...(process.env.APPLE_ID
       ? {
@@ -32,6 +49,28 @@ const config: ForgeConfig = {
       : {}),
   },
   hooks: {
+    generateAssets: async (_config, platform, arch) => {
+      if (platform !== process.platform || arch !== process.arch) {
+        throw new Error(
+          `Build on the target platform: ffmpeg is packaged for ${process.platform}-${process.arch}, not ${platform}-${arch}.`,
+        )
+      }
+      if (!(await fetchFfmpeg(process.cwd(), platform, arch))) {
+        console.warn(
+          `No ffmpeg build for ${platform}-${arch}. Set FFMPEG_PATH to use video features in development.`,
+        )
+      }
+    },
+    postPackage: async (_config, { platform, outputPaths }) => {
+      for (const outputPath of outputPaths) {
+        await verifyPackagedFfmpeg(
+          path.join(
+            packagedResourcesPath(outputPath, platform),
+            ffmpegBinaryName(platform),
+          ),
+        )
+      }
+    },
     // sharp is a native module that Vite can't bundle. Inject it (and its JS deps)
     // into the build directory so the asar packager includes them. The @img scope
     // is covered by asar.unpack above, so native binaries land in app.asar.unpacked/.

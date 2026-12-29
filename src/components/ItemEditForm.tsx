@@ -42,6 +42,7 @@ import ImageSelectBox from './ImageSelectBox'
 import ApproximateDateField from './ApproximateDateField'
 import DatePicker from './DatePicker'
 import LicenseIdField from './LicenseIdField'
+import { toLocalFileUrl } from '../helpers/local-file-url'
 
 interface VocabOption {
   value: string
@@ -592,7 +593,7 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
           <ImageSelectBox
             imageUrl={
               depictionPreviewPath
-                ? `localfile://${depictionPreviewPath}`
+                ? toLocalFileUrl(depictionPreviewPath)
                 : undefined
             }
             onPick={() => {
