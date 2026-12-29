@@ -65,7 +65,7 @@ const config: ForgeConfig = {
   rebuildConfig: {},
   publishers: [
     new PublisherGithub({
-      repository: { owner: 'BKRLCC', name: 'archive-uploader' },
+      repository: { owner: 'light-garden-projects', name: 'archive-uploader' },
       prerelease: false,
     }),
   ],

@@ -93,12 +93,14 @@ help-site/out/
 
 # Electron-Forge
 out/
-tsc_errors_new.txt
-tsc_errors_new2.txt
-tsc_tags_impl.txt
-tsc_tags_fix.txt
-tsc_tag_definedterm.txt
-tsc_model_registry.txt
+
+# Scratch output from local debugging
+/tsc_*.txt
+/*_errors.txt
+/*_output.txt
+/report*.txt
+/.tmp_*
+
 /sample-data
 /.static-site
 /documents/static-test
