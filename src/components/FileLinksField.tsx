@@ -13,6 +13,7 @@ interface FileLinksFieldProps {
   value: string
   archiveFolderPath: string
   onChange: (nextValue: string) => void
+  onFilesAdded?: (addedPaths: string[]) => void
   onFeedback?: (message: string) => void
 }
 
@@ -53,6 +54,7 @@ export default function FileLinksField({
   value,
   archiveFolderPath,
   onChange,
+  onFilesAdded,
   onFeedback,
 }: FileLinksFieldProps) {
   const [isPicking, setIsPicking] = useState(false)
@@ -80,6 +82,7 @@ export default function FileLinksField({
 
       onChange(combined.join(', '))
       onFeedback?.('')
+      onFilesAdded?.(combined.slice(linkedFilePaths.length))
     } catch (err) {
       onFeedback?.(`✗ ${(err as Error).message}`)
     } finally {

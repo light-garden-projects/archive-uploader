@@ -1873,15 +1873,25 @@ ipcMain.handle(
       }
     }
 
-    await new Promise<void>((resolve, reject) => {
-      ffmpeg(videoAbsolutePath)
-        .seekInput(1)
-        .outputOptions(['-frames:v 1', '-q:v 2'])
-        .output(outputAbsolutePath)
-        .on('end', () => resolve())
-        .on('error', (error) => reject(error))
-        .run()
-    })
+    const saveFrameAt = (seconds: number) =>
+      new Promise<void>((resolve, reject) => {
+        ffmpeg(videoAbsolutePath)
+          .seekInput(seconds)
+          .outputOptions(['-frames:v 1', '-q:v 2'])
+          .output(outputAbsolutePath)
+          .on('end', () => resolve())
+          .on('error', (error) => reject(error))
+          .run()
+      })
+
+    // Skip the first second, which is often black. A video shorter than that has
+    // no frame there: ffmpeg either fails or finishes without writing a file, so
+    // use the first frame instead.
+    await saveFrameAt(1).catch((): void => undefined)
+    if (!fs.existsSync(outputAbsolutePath)) await saveFrameAt(0)
+    if (!fs.existsSync(outputAbsolutePath)) {
+      throw new Error('No image could be taken from this video.')
+    }
 
     await writeDepictionThumbnail(archiveFolderAbsolute, outputRelativePath)
 

@@ -42,6 +42,10 @@ import ImageSelectBox from './ImageSelectBox'
 import ApproximateDateField from './ApproximateDateField'
 import DatePicker from './DatePicker'
 import LicenseIdField from './LicenseIdField'
+import {
+  createDepictionForFile,
+  findDepictableFile,
+} from '../helpers/item-depiction'
 import { toLocalFileUrl } from '../helpers/local-file-url'
 
 interface VocabOption {
@@ -115,6 +119,9 @@ interface ItemEditFormProps {
   hiddenFields?: string[]
   showField?: (fieldName: string) => boolean
   lockedFieldValues?: Record<string, string>
+  // Give an item without an image one from the files added to it. Leave off
+  // when the form edits several items, or they would all get the same image.
+  autoDepiction?: boolean
   onFeedback?: (message: string) => void
   onDirtyChange?: (dirty: boolean) => void
 }
@@ -151,6 +158,7 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
       hiddenFields = [],
       showField,
       lockedFieldValues = {},
+      autoDepiction = false,
       onFeedback,
       onDirtyChange,
     },
@@ -184,6 +192,9 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
     const [depictionPickingField, setDepictionPickingField] = useState<
       string | null
     >(null)
+    const [isMakingDepiction, setIsMakingDepiction] = useState(false)
+    // The file an image is being made from; null once that file is removed.
+    const depictionSourceRef = useRef<string | null>(null)
     const [isMapPickerOpen, setIsMapPickerOpen] = useState(false)
 
     // Pristine baseline captured once at mount, used to detect unsaved changes.
@@ -329,6 +340,10 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
       return virtualValues[fieldName] ?? ''
     }
 
+    // Lets async work read the current values rather than those it started with.
+    const getFieldValueRef = useRef(getFieldValue)
+    getFieldValueRef.current = getFieldValue
+
     const setFieldValue = (fieldName: string, nextValue: string) => {
       if (Object.prototype.hasOwnProperty.call(lockedFieldValues, fieldName)) {
         return
@@ -396,6 +411,10 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
       .filter((fieldName) => !isHiddenField(fieldName))
 
     const validateFields = async (): Promise<string | null> => {
+      if (isMakingDepiction) {
+        return 'Still making the thumbnail. Please save again in a moment.'
+      }
+
       for (const field of renderedFields) {
         const selectedValue = getFieldValue(field).trim()
 
@@ -550,7 +569,14 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
         getValues: getValuesSnapshot,
         isDirty: () => dirty,
       }),
-      [renderedFields, values, virtualValues, lockedFieldValues, dirty],
+      [
+        renderedFields,
+        values,
+        virtualValues,
+        lockedFieldValues,
+        dirty,
+        isMakingDepiction,
+      ],
     )
 
     const handlePickDepiction = async (fieldName: string) => {
@@ -573,6 +599,37 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
         normalizeFieldName(DEPICTION_FIELD_NAME),
     )
     const depictionValue = getFieldValue(DEPICTION_FIELD_NAME)
+
+    const handleFilesAdded = async (addedPaths: string[]) => {
+      if (!autoDepiction || !hasDepictionField || isMakingDepiction) return
+      const file = findDepictableFile(addedPaths)
+      const hasImage = () =>
+        getFieldValueRef.current(DEPICTION_FIELD_NAME).trim() !== ''
+      if (!file || hasImage()) return
+
+      depictionSourceRef.current = file
+      setIsMakingDepiction(true)
+      try {
+        const depictionPath = await createDepictionForFile(
+          archiveFolderPath,
+          file,
+          window.api.generateVideoDepiction,
+        )
+        const wasFileRemoved = depictionSourceRef.current !== file
+        if (depictionPath && !wasFileRemoved && !hasImage()) {
+          setFieldValue(DEPICTION_FIELD_NAME, depictionPath)
+        }
+        onFeedback?.('')
+      } catch {
+        onFeedback?.(
+          `✗ Couldn't make a thumbnail from ${file}. The file is still linked, and you can save or choose an image yourself.`,
+        )
+      } finally {
+        depictionSourceRef.current = null
+        setIsMakingDepiction(false)
+      }
+    }
+
     const depictionPreviewPath = depictionValue.trim()
       ? (() => {
           const originalRelativePath =
@@ -602,7 +659,11 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
             onClear={() => {
               setFieldValue(DEPICTION_FIELD_NAME, '')
             }}
-            picking={depictionPickingField === DEPICTION_FIELD_NAME}
+            picking={
+              isMakingDepiction ||
+              depictionPickingField === DEPICTION_FIELD_NAME
+            }
+            pickingLabel={isMakingDepiction ? 'Making thumbnail…' : undefined}
           />
         )}
         {groupRenderedFields(groupedFields, resolvedEntityType).map(
@@ -803,6 +864,16 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
                         archiveFolderPath={archiveFolderPath}
                         onChange={(nextValue) => {
                           setFieldValue(fieldName, nextValue)
+                          const source = depictionSourceRef.current
+                          if (
+                            source &&
+                            !nextValue.split(/,\s*/).includes(source)
+                          ) {
+                            depictionSourceRef.current = null
+                          }
+                        }}
+                        onFilesAdded={(addedPaths) => {
+                          void handleFilesAdded(addedPaths)
                         }}
                         onFeedback={onFeedback}
                       />

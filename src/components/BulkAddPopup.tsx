@@ -1,8 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  isImagePreviewExtension,
-  isVideoPreviewExtension,
-} from '../config/previewable-file-types'
+import { createDepictionForFile } from '../helpers/item-depiction'
 import { getItemTypeForSheetName } from '../helpers/item-types'
 import { toCamelCase } from '../helpers/string-formatters'
 import ItemEditForm, { type ItemEditFormHandle } from './ItemEditForm'
@@ -32,13 +29,6 @@ function getFileName(filePath: string): string {
 function getFileStem(filePath: string): string {
   const fileName = getFileName(filePath)
   return fileName.replace(/\.[^.]+$/, '')
-}
-
-function getFileExtension(filePath: string): string {
-  const fileName = getFileName(filePath)
-  const dotIndex = fileName.lastIndexOf('.')
-  if (dotIndex < 0) return ''
-  return fileName.slice(dotIndex + 1).toLowerCase()
 }
 
 export default function BulkAddPopup({
@@ -149,18 +139,15 @@ export default function BulkAddPopup({
           isRef_hasPart: relativePath,
         }
 
-        if (isImagePreviewExtension(getFileExtension(relativePath))) {
-          rowValues['isRef_image'] = relativePath
-        } else if (isVideoPreviewExtension(getFileExtension(relativePath))) {
-          try {
-            const generated = await window.api.generateVideoDepiction(
-              archiveFolderPath,
-              relativePath,
-            )
-            rowValues['isRef_image'] = generated.depictionPath
-          } catch {
-            depictionWarningFiles.push(relativePath)
-          }
+        try {
+          const depictionPath = await createDepictionForFile(
+            archiveFolderPath,
+            relativePath,
+            window.api.generateVideoDepiction,
+          )
+          if (depictionPath) rowValues['isRef_image'] = depictionPath
+        } catch {
+          depictionWarningFiles.push(relativePath)
         }
 
         const addedRow = await window.api.addSheetRow(

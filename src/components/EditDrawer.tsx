@@ -177,6 +177,7 @@ export default function EditDrawer({
                 '@type': defaultType ?? getItemTypeForSheetName(sheetName),
               }
         }
+        autoDepiction
         onFeedback={setFeedback}
         onDirtyChange={onDirtyChange}
       />

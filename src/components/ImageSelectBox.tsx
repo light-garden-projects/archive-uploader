@@ -8,6 +8,7 @@ interface ImageSelectBoxProps {
   onPick: () => void
   onClear: () => void
   picking?: boolean
+  pickingLabel?: string
   emptyLabel?: string
   altText?: string
 }
@@ -21,6 +22,7 @@ export default function ImageSelectBox({
   onPick,
   onClear,
   picking = false,
+  pickingLabel = 'Choosing…',
   emptyLabel = 'Add image',
   altText = 'Depiction Preview',
 }: ImageSelectBoxProps): React.ReactElement {
@@ -64,7 +66,7 @@ export default function ImageSelectBox({
             {UiIcons.camera}
           </span>
           <span className="image-select-empty-label">
-            {picking ? 'Choosing…' : emptyLabel}
+            {picking ? pickingLabel : emptyLabel}
           </span>
         </button>
       )}
