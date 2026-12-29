@@ -38,10 +38,13 @@ function FilePathMultiValueLabel(props: MultiValueGenericProps<FileOption>) {
   return (
     <components.MultiValueLabel
       {...props}
-      innerProps={{
-        ...props.innerProps,
-        title: props.data.value,
-      }}
+      // react-select spreads innerProps onto a div but only types className.
+      innerProps={
+        {
+          ...props.innerProps,
+          title: props.data.value,
+        } as typeof props.innerProps
+      }
     />
   )
 }

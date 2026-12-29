@@ -1,0 +1,37 @@
+# Architecture
+
+Balachi is an Electron desktop app. It edits Excel metadata inside a folder the user chooses, and publishes a public copy. There is no database: **the spreadsheets are the source of truth.**
+
+## Processes
+
+| Part | Where | Role |
+|---|---|---|
+| Main | [`src/main.ts`](../src/main.ts) | All file access, Excel reading and writing, media, settings, publishing, updates |
+| Preload | [`src/preload.ts`](../src/preload.ts) | Exposes `window.api`, the only bridge between the two |
+| Renderer | [`src/renderer.tsx`](../src/renderer.tsx) | React UI: `pages/`, `components/`, Redux in `ducks/` |
+
+The renderer never touches the disk. Images and media load through the custom `localfile` protocol.
+
+## Adding an IPC call
+
+1. Add `ipcMain.handle('my-call', …)` in `main.ts`. Put the logic in `src/helpers/` so it can be tested.
+2. Expose it in `preload.ts`.
+3. Add its type to [`src/api.d.ts`](../src/api.d.ts).
+4. Call `window.api.myCall()`.
+
+Secrets such as publishing tokens stay in main. The renderer is only told whether one is saved.
+
+## Data loading
+
+Each shared list (people, places, languages, licences, organisations, tags, collections) has a slice in `ducks/<name>.ts` and a loader in `ducks/<name>-loader.ts`. `renderer.tsx` loads each one once at startup. "Refresh" reloads the whole window.
+
+## Where things live
+
+- `src/config/`: what fields are called, how they're grouped, and what they can contain. Mostly data, so look here first.
+- `src/types/types.ts`: entity types, spreadsheet columns and workbook layouts.
+- `src/helpers/`: logic. Files named `use-*` are React hooks; most others have no UI.
+- `help-site/`: the public site, partly generated from `src/config` and `src/types`. Changing field labels changes the site.
+
+## Packaging
+
+Vite bundles everything except `sharp`, which `forge.config.ts` copies in and keeps outside the asar archive. Any other native binary needs the same treatment.

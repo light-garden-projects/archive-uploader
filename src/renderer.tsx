@@ -36,7 +36,7 @@ let hasBootstrappedTags = false
 let hasBootstrappedLicenses = false
 let hasBootstrappedCollections = false
 
-function LanguagesBootstrap() {
+function LanguagesBootstrap(): null {
   const dispatch = useAppDispatch()
 
   React.useEffect(() => {
@@ -59,7 +59,7 @@ function LanguagesBootstrap() {
   return null
 }
 
-function OrganizationsBootstrap() {
+function OrganizationsBootstrap(): null {
   const dispatch = useAppDispatch()
 
   React.useEffect(() => {
@@ -82,7 +82,7 @@ function OrganizationsBootstrap() {
   return null
 }
 
-function PeopleBootstrap() {
+function PeopleBootstrap(): null {
   const dispatch = useAppDispatch()
 
   React.useEffect(() => {
@@ -105,7 +105,7 @@ function PeopleBootstrap() {
   return null
 }
 
-function PlacesBootstrap() {
+function PlacesBootstrap(): null {
   const dispatch = useAppDispatch()
 
   React.useEffect(() => {
@@ -128,7 +128,7 @@ function PlacesBootstrap() {
   return null
 }
 
-function TagsBootstrap() {
+function TagsBootstrap(): null {
   const dispatch = useAppDispatch()
 
   React.useEffect(() => {
@@ -160,7 +160,7 @@ function TagsBootstrap() {
   return null
 }
 
-function LicensesBootstrap() {
+function LicensesBootstrap(): null {
   const dispatch = useAppDispatch()
 
   React.useEffect(() => {
@@ -183,7 +183,7 @@ function LicensesBootstrap() {
   return null
 }
 
-function CollectionsBootstrap() {
+function CollectionsBootstrap(): null {
   const dispatch = useAppDispatch()
 
   React.useEffect(() => {

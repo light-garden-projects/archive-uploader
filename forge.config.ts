@@ -16,12 +16,6 @@ const config: ForgeConfig = {
     // libvips .dylib/.dll shared libraries land in app.asar.unpacked/.
     // AutoUnpackNativesPlugin handles .node files; this pattern also covers .dylib/.dll.
     asar: { unpack: '**/@img/**' },
-    extraResources: [
-      {
-        from: 'node_modules/ffmpeg-static',
-        to: 'app.asar.unpacked/node_modules/ffmpeg-static',
-      },
-    ],
     icon: 'src/icons/logo',
     ...(process.env.APPLE_ID
       ? {
@@ -30,7 +24,6 @@ const config: ForgeConfig = {
               'Developer ID Application: LIGHT GARDEN AGENCY PTY LTD (BRN84M6L39)',
           },
           osxNotarize: {
-            tool: 'notarytool' as const,
             appleId: process.env.APPLE_ID,
             appleIdPassword: process.env.APPLE_ID_PASSWORD!,
             teamId: process.env.APPLE_TEAM_ID!,

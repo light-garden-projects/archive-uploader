@@ -147,7 +147,6 @@ const ItemEditForm = forwardRef<ItemEditFormHandle, ItemEditFormProps>(
       headers,
       initialValues,
       xlsxPath,
-      sheetName,
       hiddenFields = [],
       showField,
       lockedFieldValues = {},
