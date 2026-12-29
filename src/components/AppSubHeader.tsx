@@ -32,12 +32,6 @@ export default function AppSubHeader() {
     navigate(`/browser?path=${encodeURIComponent(path)}`)
   }
 
-  const refreshEntries = async () => {
-    if (!currentPath || isFile) return
-    const result = await window.api.listFolder(currentPath)
-    setEntries(result)
-  }
-
   return (
     <div className="app-subheader">
       <nav className="breadcrumb-nav">

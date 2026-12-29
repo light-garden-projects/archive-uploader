@@ -1,4 +1,4 @@
-import { Person } from 'src/types/types'
+import { Person } from '../types/types'
 import { createSlice, createSelector, PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from './store'
 
