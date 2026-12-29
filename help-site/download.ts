@@ -13,7 +13,7 @@ import { join } from 'node:path'
 
 // GitHub repository that hosts the release assets.
 const RELEASES_BASE =
-  'https://github.com/BKRLCC/archive-uploader/releases/download'
+  'https://github.com/light-garden-projects/archive-uploader/releases/download'
 
 interface AppPackageInfo {
   productName: string

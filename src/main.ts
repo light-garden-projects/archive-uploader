@@ -440,7 +440,7 @@ function sendUpdateStatus(status: UpdateStatus) {
 
 // Auto-update from GitHub Releases (only in production)
 if (!isDev) {
-  updateElectronApp({ repo: 'BKRLCC/archive-uploader' })
+  updateElectronApp({ repo: 'light-garden-projects/archive-uploader' })
 
   autoUpdater.on('checking-for-update', () => {
     sendUpdateStatus({ state: 'checking' })
