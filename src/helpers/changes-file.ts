@@ -9,9 +9,13 @@ import {
   CHANGES_FORMAT_VERSION,
   countChanges,
   findCrateChanges,
+  listWithheld,
+  nameChanges,
   type AcceptedState,
   type ChangeCounts,
+  type ChangeNames,
   type CrateChanges,
+  type WithheldNames,
 } from './crate-changes'
 import type { Crate } from './publication-view'
 import { PUBLISH_DIR_NAME } from './publish-manifest'
@@ -28,6 +32,8 @@ export type ChangesSummary = {
   changesPath: string
   isFirstUpload: boolean
   counts: ChangeCounts
+  names: ChangeNames
+  withheld: WithheldNames
 }
 
 const publishPath = (rootFolder: string, name: string): string =>
@@ -84,6 +90,8 @@ export async function writeChangesFile(
     changesPath,
     isFirstUpload: changes.baseRevision === 0,
     counts: countChanges(changes),
+    names: nameChanges(crate, accepted, changes),
+    withheld: listWithheld(crate),
   }
 }
 

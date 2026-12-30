@@ -171,3 +171,74 @@ export function countChanges(changes: CrateChanges): ChangeCounts {
     relationshipsDeleted: changes.relationships.deleted.length,
   }
 }
+
+// Names to show on screen. Never write these to the changes file: withheld names
+// must not reach the server.
+export type ChangeNames = {
+  created: string[]
+  updated: string[]
+  deleted: string[]
+  linksCreated: string[]
+  linksDeleted: string[]
+}
+
+export type WithheldNames = {
+  // Entities without the publish tick.
+  entries: string[]
+  // Files with no tick of their own, left out because of the item they're in.
+  files: string[]
+}
+
+function displayName(id: string, name: unknown): string {
+  const first = Array.isArray(name) ? name[0] : name
+  return typeof first === 'string' && first.trim() ? first.trim() : id
+}
+
+export function nameChanges(
+  crate: Crate,
+  accepted: AcceptedState | null,
+  changes: CrateChanges,
+): ChangeNames {
+  const newNames = new Map(
+    (crate['@graph'] ?? []).map((node) => [node['@id'], node['name']]),
+  )
+  const oldNames = new Map(
+    (accepted?.entities ?? []).map((entity) => [
+      entity.id,
+      entity.properties['name'],
+    ]),
+  )
+  const newName = (id: string) =>
+    displayName(id, newNames.get(id) ?? oldNames.get(id))
+  // Deleted things are shown as they were at the last upload.
+  const oldName = (id: string) =>
+    displayName(id, oldNames.get(id) ?? newNames.get(id))
+  const link = (
+    { source, property, target }: GraphRelationship,
+    nameOf: (id: string) => string,
+  ) => `${nameOf(source)} → ${property} → ${nameOf(target)}`
+
+  return {
+    created: changes.entities.created.map(({ id }) => newName(id)),
+    updated: changes.entities.updated.map(({ id }) => newName(id)),
+    deleted: changes.entities.deleted.map(oldName),
+    linksCreated: changes.relationships.created.map((r) => link(r, newName)),
+    linksDeleted: changes.relationships.deleted.map((r) => link(r, oldName)),
+  }
+}
+
+export function listWithheld(crate: Crate): WithheldNames {
+  const publicIds = new Set(
+    buildPublicationView(crate)['@graph']?.map((node) => node['@id']),
+  )
+  const withheld: WithheldNames = { entries: [], files: [] }
+  for (const node of crate['@graph'] ?? []) {
+    const id = node['@id']
+    if (typeof id !== 'string' || publicIds.has(id)) continue
+    const isFile = [node['@type']].flat().includes('File')
+    const hasOwnTick = 'custom:isPublishable' in node
+    const list = isFile && !hasOwnTick ? withheld.files : withheld.entries
+    list.push(displayName(id, node['name']))
+  }
+  return withheld
+}

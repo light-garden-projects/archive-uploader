@@ -23,3 +23,19 @@
 .changes-popup-table th:first-child {
   text-align: left;
 }
+
+.changes-popup-names {
+  margin: 0.5em 0;
+}
+
+.changes-popup-names summary {
+  cursor: pointer;
+}
+
+.changes-popup-names ul {
+  max-height: 160px;
+  margin: 0.5em 0;
+  padding-left: 1.5em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}

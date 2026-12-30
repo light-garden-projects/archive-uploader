@@ -7,7 +7,7 @@ import {
   writeChangesFile,
 } from '../src/helpers/changes-file'
 import type { CrateChanges } from '../src/helpers/crate-changes'
-import type { Crate } from '../src/helpers/publication-view'
+import type { Crate, CrateNode } from '../src/helpers/publication-view'
 
 let folder: string
 const file = (name: string) => path.join(folder, '.publish', name)
@@ -77,3 +77,58 @@ it.each(['{ half', '{}', 'null'])(
     expect(fs.existsSync(file('changes.json'))).toBe(false)
   },
 )
+
+it('names what changed and what was left out, but only on screen', async () => {
+  const build = (nodes: CrateNode[]): Crate => ({
+    '@graph': [...(crate('Root')['@graph'] ?? []), ...nodes],
+  })
+  const item = (id: string, name: string, publish = 'TRUE'): CrateNode => ({
+    '@id': id,
+    '@type': 'RepositoryObject',
+    name,
+    'custom:isPublishable': publish,
+  })
+  const secretFile: CrateNode = {
+    '@id': 'secret.jpg',
+    '@type': 'File',
+    isPartOf: { '@id': '#secret' },
+  }
+  const secret = item('#secret', 'Private song', 'FALSE')
+  const first = await writeChangesFile(
+    folder,
+    build([
+      item('#edit', 'Old name'),
+      item('#gone', 'Gone'),
+      item('#untick', 'Before'),
+      secret,
+      secretFile,
+    ]),
+  )
+  await markChangesUploaded(folder, first.uploadId)
+
+  const { names, withheld } = await writeChangesFile(
+    folder,
+    build([
+      { ...item('#edit', 'New name'), creator: { '@id': '#new' } },
+      item('#new', ''),
+      item('#untick', 'After', 'FALSE'),
+      { ...secret, description: 'Edited' },
+      secretFile,
+    ]),
+  )
+  expect(names).toEqual({
+    created: ['#new'],
+    updated: ['New name'],
+    deleted: ['Gone', 'Before'],
+    linksCreated: ['New name → creator → #new'],
+    linksDeleted: [],
+  })
+  expect(withheld).toEqual({
+    entries: ['After', 'Private song'],
+    files: ['secret.jpg'],
+  })
+  const saved = fs.readFileSync(file('changes.json'), 'utf8')
+  for (const text of ['Private song', 'After', 'secret', 'Edited']) {
+    expect(saved).not.toContain(text)
+  }
+})

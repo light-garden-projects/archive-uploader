@@ -41,6 +41,8 @@ The 🌐 button compares the publishable part of the crate with the last upload,
 - [`crate-changes.ts`](../src/helpers/crate-changes.ts) compares them. It applies the publishable filter itself, so callers pass the full crate.
 - [`changes-file.ts`](../src/helpers/changes-file.ts) reads and writes the files.
 
+The popup also names what was left out because it isn't marked publishable. Those names are only for the screen, and must never go in the changes file.
+
 `.publish/last-upload.json` is the archive as the server last accepted it. **Always compare with that, never with the previous crate**, or changes that were never uploaded get skipped.
 
 There is no server yet, so "Mark as uploaded" in the popup stands in for a successful upload. It saves the record with `"simulated": true`. Real uploads must ignore those records, because the server never received them. Remove the button once uploading works.
