@@ -72,7 +72,9 @@ describe('exportStaticSite', () => {
     // Non-image files are described but their bytes are never published.
     expect(existsSync(path.join(result.dataDir, 'Data/clip.mov'))).toBe(false)
 
-    const written = JSON.parse(await readFile(result.cratePath, 'utf8')) as Crate
+    const written = JSON.parse(
+      await readFile(result.cratePath, 'utf8'),
+    ) as Crate
     const item = written['@graph']?.find((node) => node['@id'] === '#item')
     expect(item?.image).toEqual(ref('./Data/good.jpg'))
     expect(item?.hasPart).toEqual([
