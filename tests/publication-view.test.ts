@@ -11,7 +11,11 @@ const ref = (id: string) => ({ '@id': id })
 const makeCrate = (): Crate => ({
   '@graph': [
     { '@id': 'ro-crate-metadata.json', '@type': 'CreativeWork' },
-    { '@id': './', '@type': 'Dataset', hasPart: [ref('#open'), ref('#closed')] },
+    {
+      '@id': './',
+      '@type': 'Dataset',
+      hasPart: [ref('#open'), ref('#closed')],
+    },
     {
       '@id': '#open',
       '@type': 'RepositoryObject',

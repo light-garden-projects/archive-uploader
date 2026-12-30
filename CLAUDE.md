@@ -35,7 +35,7 @@ Electron, React and TypeScript desktop app for describing files in an archive fo
 
 ## Conventions
 
-- Put new logic in `src/helpers/` with a test, not in `main.ts`.
+- Put new logic in `src/helpers/` with a test, not in `main.ts` or `src/ipc/`. Those only connect it to the UI.
 - Prefer `src/config/` over special cases in components.
 - Prettier style: no semicolons, single quotes, trailing commas.
 - TypeScript `strict` is off, so check for `null` and missing values yourself.
