@@ -107,7 +107,8 @@ async function runChecks(
   const names = async () =>
     evaluate(`
       const sheet = await window.api.readSheet(${JSON.stringify(workbook)}, 'Resources')
-      return sheet.rows.map((row) => row[sheet.headers.indexOf('name')]).join()
+      // Empty if read in the middle of a save (#11). The check tries again.
+      return sheet?.rows.map((row) => row[sheet.headers.indexOf('name')]).join()
     `)
   const click = (selector: string, text = '') =>
     evaluate(`
