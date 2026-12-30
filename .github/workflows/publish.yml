@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  # Run by hand on a branch, this signs, notarises and builds without releasing.
   workflow_dispatch:
 
 jobs:
@@ -42,6 +43,7 @@ jobs:
           rm certificate.p12
 
       - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -49,3 +51,23 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
         run: npm run publish
+
+      - name: Test build
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
+        run: npm run make
+
+      - name: Attach test build
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: balachi-${{ matrix.os }}
+          path: |
+            out/make/**/*.zip
+            out/make/**/*.exe
+          if-no-files-found: error
+          retention-days: 14

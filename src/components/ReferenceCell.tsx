@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import './ReferenceCell.css'
 import { getDepictionThumbnailRelativePath } from '../config/depiction-config'
+import { toLocalFileUrl } from '../helpers/local-file-url'
 
 export interface ReferenceEntity {
   id: string
@@ -62,7 +63,7 @@ export function ReferenceChip({
       {showThumb ? (
         <img
           className="ref-chip-thumb"
-          src={`localfile://${folder.replace(/\\/g, '/')}/${thumbnailPath}`}
+          src={toLocalFileUrl(folder, thumbnailPath ?? '')}
           alt=""
           loading="lazy"
           onError={() => setImgFailed(true)}

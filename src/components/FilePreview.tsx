@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { DirEntry, FileInfo } from '../api'
 import { isImagePreviewExtension } from '../config/previewable-file-types'
+import { toLocalFileUrl } from '../helpers/local-file-url'
 
 export interface Selected {
   entry: DirEntry
@@ -87,7 +88,7 @@ export default function FilePreview({ selected, fileInfo }: Props) {
           ref={imgRef}
           className="preview"
           alt=""
-          src={`localfile://${selected.filePath}`}
+          src={toLocalFileUrl(selected.filePath)}
           onLoad={() => {
             const img = imgRef.current
             if (img) setImageDims({ w: img.naturalWidth, h: img.naturalHeight })
