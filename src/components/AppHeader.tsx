@@ -2,6 +2,7 @@ import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { UiIcons } from '../config/icons'
 import logo from '../icons/logo.png'
+import ChangesPopup, { type FoundChanges } from './ChangesPopup'
 
 export default function AppHeader() {
   const location = useLocation()
@@ -10,6 +11,7 @@ export default function AppHeader() {
   // Non-null while a publish pipeline runs; holds the current phase label.
   const [publishStatus, setPublishStatus] = React.useState<string | null>(null)
   const publishingRef = React.useRef(false)
+  const [changes, setChanges] = React.useState<FoundChanges | null>(null)
 
   React.useEffect(() => {
     return window.api.onPublishProgress(({ current, total }) => {
@@ -19,79 +21,33 @@ export default function AppHeader() {
     })
   }, [])
 
-  async function handlePublish() {
+  async function handleFindChanges() {
     const rootFolder = await window.api.getRootFolder()
     if (!rootFolder) {
-      window.alert('Set an archive root folder before publishing.')
-      return
-    }
-    const settings = await window.api.getPublishSettings()
-    if (!settings.archiveId) {
-      window.alert(
-        'Set an Archive ID in Settings → Publishing before publishing.',
-      )
+      window.alert('Set an archive root folder first.')
       return
     }
     if (
       !window.confirm(
-        'Publish this archive? This refreshes the Files tab in every collection, ' +
-          'builds the RO-Crate, then compresses images into the hidden .publish folder.',
+        'Check what has changed in this archive? This refreshes the Files tab in ' +
+          'every collection, sends the spreadsheets to the conversion service to ' +
+          'rebuild the RO-Crate, then lists what has changed since the last ' +
+          'upload. Nothing is published.',
       )
     ) {
       return
     }
-    publishingRef.current = true
     try {
-      // Upload must run first: it writes ro-crate-metadata.json, which the
-      // publish step reads to build .publish.
-      let crateSummary: string
-      try {
-        setPublishStatus('Refreshing collections…')
-        await window.api.reconcileFilesTabs(rootFolder)
-        setPublishStatus('Building the RO-Crate…')
-        const { fileCount, entityCount, warningCount } =
-          await window.api.uploadArchive(rootFolder)
-        crateSummary =
-          `Built the RO-Crate from ${fileCount} workbook${fileCount === 1 ? '' : 's'} → ` +
-          `${entityCount} entit${entityCount === 1 ? 'y' : 'ies'}, ` +
-          `${warningCount} warning${warningCount === 1 ? '' : 's'}.`
-      } catch (err) {
-        window.alert(`Build failed: ${(err as Error).message}`)
-        return
-      }
-      try {
-        setPublishStatus('Compressing images…')
-        const result = await window.api.buildPublishDerivatives(
-          rootFolder,
-          settings.archiveId,
-        )
-        const t = result.plan.totals
-        let msg =
-          `${crateSummary}\n\n` +
-          `Wrote ${result.derivativesWritten} derivative${
-            result.derivativesWritten === 1 ? '' : 's'
-          } to .publish/derivatives/ ` +
-          `(${t.imagesAdded} new, ${t.imagesChanged} changed, ${t.imagesUnchanged} unchanged, ` +
-          `${t.nonImageCount} non-image metadata-only).\n` +
-          'Wrote the public crate to .publish/ro-crate-metadata.json.'
-        if (result.failures.length) {
-          const names = result.failures
-            .slice(0, 5)
-            .map((f) => f.path)
-            .join(', ')
-          msg += `\n\n${result.failures.length} failed: ${names}${
-            result.failures.length > 5 ? '…' : ''
-          }`
-        }
-        msg += result.hasDepositUrl
-          ? '\n\n⚠️ Uploading is not wired up yet. .publish is ready to deposit, but nothing was sent to the server.'
-          : '\n\n⚠️ No deposit URL set in Settings → Publishing. Images were compressed locally but nothing was uploaded.'
-        window.alert(msg)
-      } catch (err) {
-        window.alert(`Publish failed: ${(err as Error).message}`)
-      }
+      setPublishStatus('Refreshing collections…')
+      await window.api.reconcileFilesTabs(rootFolder)
+      setPublishStatus('Building the RO-Crate…')
+      const { warningCount } = await window.api.uploadArchive(rootFolder)
+      setPublishStatus('Finding changes…')
+      const summary = await window.api.buildChanges(rootFolder)
+      setChanges({ rootFolder, summary, warningCount })
+    } catch (err) {
+      window.alert(`Couldn't list the changes: ${(err as Error).message}`)
     } finally {
-      publishingRef.current = false
       setPublishStatus(null)
     }
   }
@@ -188,6 +144,9 @@ export default function AppHeader() {
           </div>
         </div>
       )}
+      {changes && (
+        <ChangesPopup changes={changes} onClose={() => setChanges(null)} />
+      )}
       <header className="app-header">
         {/* HEADER LEFT (BACK BUTTON / LOGO) */}
         <div className="app-header-left">
@@ -207,9 +166,9 @@ export default function AppHeader() {
         <div className="app-header-nav no-drag">
           <button
             className="header-nav-btn"
-            onClick={() => void handlePublish()}
+            onClick={() => void handleFindChanges()}
             disabled={publishStatus !== null}
-            title="Publish archive"
+            title="Find changes to upload"
           >
             {UiIcons.publish}
           </button>

@@ -176,6 +176,10 @@ export interface Api {
   createLanguagesFolder: (rootFolder: string) => Promise<{ path: string }>
   createPlacesFolder: (rootFolder: string) => Promise<{ path: string }>
   createLicensesFolder: (rootFolder: string) => Promise<{ path: string }>
+  buildChanges: (
+    rootFolder: string,
+  ) => Promise<import('./helpers/changes-file').ChangesSummary>
+  markChangesUploaded: (rootFolder: string, uploadId: string) => Promise<void>
   openFile: (filePath: string) => Promise<string>
   showInFinder: (filePath: string) => Promise<void>
   deleteFile: (filePath: string) => Promise<void>

@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import * as XLSX from 'xlsx'
 import { isMultiSelectField } from '../config/field-vocabularies'
+import { collectMetadataFiles } from './files-tab'
 import { newArcpIdentifier } from './identifiers'
 import {
   findSheetName,
@@ -25,6 +26,30 @@ async function readRootDatasetValue(
   const rows = getSheetRows(workbook, actualName)
   const match = rows.find((row) => String(row[0] ?? '') === key)
   return match ? String(match[1] ?? '') : ''
+}
+
+// The converter makes the first collection that isn't part of another one the
+// main collection. If a list or collection isn't linked, that can be the wrong
+// one, and the archive would be compared under the wrong identifier.
+export async function checkMainCollection(
+  rootFolder: string,
+  crateIdentifier: unknown,
+): Promise<void> {
+  const mainPath = path.join(rootFolder, 'metadata.xlsx')
+  const expected = await readRootDatasetValue(mainPath, 'identifier')
+  if (expected.trim() === String(crateIdentifier ?? '').trim()) return
+
+  const unlinked: string[] = []
+  for (const xlsxPath of await collectMetadataFiles(rootFolder)) {
+    if (xlsxPath === mainPath) continue
+    const parent = await readRootDatasetValue(xlsxPath, 'isRef_pcdm:memberOf')
+    if (!parent.trim()) unlinked.push(path.relative(rootFolder, xlsxPath))
+  }
+  throw new Error(
+    "Couldn't tell which collection is the main one. Edit the collection in " +
+      'each of these files, set "Part of Collection" to the main collection, ' +
+      `and try again: ${unlinked.join(', ') || 'none found'}`,
+  )
 }
 
 export async function setRootDatasetValue(

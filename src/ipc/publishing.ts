@@ -13,7 +13,9 @@ import {
   STATIC_SITE_DIR_NAME,
 } from '../helpers/static-site-export'
 import { pushStaticSite } from '../helpers/static-site-push'
+import { markChangesUploaded, writeChangesFile } from '../helpers/changes-file'
 import type { Crate } from '../helpers/publication-view'
+import { checkMainCollection } from '../helpers/root-dataset'
 import { collectMetadataFiles } from '../helpers/files-tab'
 import { getStoredStaticToken, settingsStore } from './store'
 import { sendToMainWindow } from './window'
@@ -83,6 +85,25 @@ export function registerPublishingHandlers(): void {
       warningsPath,
     }
   })
+
+  // Compares the crate on disk with what was last uploaded and writes the
+  // differences to .publish/changes.json. Nothing is sent.
+  ipcMain.handle('build-changes', async (_event, rootFolder: string) => {
+    const raw = await fs.promises.readFile(
+      path.join(rootFolder, 'ro-crate-metadata.json'),
+      'utf8',
+    )
+    const crate = JSON.parse(raw) as Crate
+    const root = crate['@graph']?.find((node) => node['@id'] === './')
+    await checkMainCollection(rootFolder, root?.['identifier'])
+    return writeChangesFile(rootFolder, crate)
+  })
+
+  ipcMain.handle(
+    'mark-changes-uploaded',
+    (_event, rootFolder: string, uploadId: string) =>
+      markChangesUploaded(rootFolder, uploadId),
+  )
 
   // Dry-run of a publish: reads the crate written by the convert step, then reports
   // which images are new/changed/removed/unchanged, which non-images are metadata

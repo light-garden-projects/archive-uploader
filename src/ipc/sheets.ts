@@ -61,12 +61,17 @@ async function createEntityFolder(
 ): Promise<{ path: string }> {
   const schema = spreadsheets[type]
   const folderPath = path.join(rootFolder, schema.folderName)
+  const mainIdentifier = await ensureTopLevelCollection(rootFolder)
   await fs.promises.mkdir(folderPath, { recursive: true })
   const workbook = buildWorkbook(type, {
     name: schema.folderName,
     description: '',
+    identifier: newArcpIdentifier(),
   })
-  await writeWorkbook(path.join(folderPath, 'metadata.xlsx'), workbook)
+  const xlsxPath = path.join(folderPath, 'metadata.xlsx')
+  await writeWorkbook(xlsxPath, workbook)
+  // Without this link, the converter can take the list for the main collection.
+  await setRootDatasetValue(xlsxPath, 'isRef_pcdm:memberOf', mainIdentifier)
   return { path: folderPath }
 }
 

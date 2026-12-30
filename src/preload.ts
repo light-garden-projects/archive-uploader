@@ -211,6 +211,12 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('create-places-folder', rootFolder),
   createLicensesFolder: (rootFolder: string): Promise<{ path: string }> =>
     ipcRenderer.invoke('create-licenses-folder', rootFolder),
+  buildChanges: (
+    rootFolder: string,
+  ): Promise<import('./helpers/changes-file').ChangesSummary> =>
+    ipcRenderer.invoke('build-changes', rootFolder),
+  markChangesUploaded: (rootFolder: string, uploadId: string): Promise<void> =>
+    ipcRenderer.invoke('mark-changes-uploaded', rootFolder, uploadId),
   openFile: (filePath: string): Promise<string> =>
     ipcRenderer.invoke('open-file', filePath),
   showInFinder: (filePath: string): Promise<void> =>
