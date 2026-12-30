@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm test",
+    "smoke": "node --experimental-websocket --import tsx scripts/smoke-test.ts",
     "help:build": "tsx help-site/build.ts",
     "tree-csv": "node scripts/folder-tree-to-csv.js"
   },
