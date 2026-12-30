@@ -1,0 +1,25 @@
+.changes-popup-content {
+  width: min(480px, 90vw);
+}
+
+.changes-popup-content h3 {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+}
+
+.changes-popup-table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+}
+
+.changes-popup-table th,
+.changes-popup-table td {
+  padding: 0.4em 0.6em;
+  border-bottom: 1px solid #ddd;
+  text-align: right;
+}
+
+.changes-popup-table th:first-child {
+  text-align: left;
+}

@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  checkMainCollection,
   ensureTopLevelCollection,
   updateRootDataset,
 } from '../src/helpers/root-dataset'
@@ -87,5 +88,24 @@ describe('ensureTopLevelCollection', () => {
     fs.rmSync(xlsxPath)
     const identifier = await ensureTopLevelCollection(folder)
     expect(await valuesOf('identifier')).toEqual([identifier])
+  })
+})
+
+describe('checkMainCollection', () => {
+  it('accepts the identifier of the main collection', async () => {
+    await expect(
+      checkMainCollection(folder, 'arcp://uuid,1234/'),
+    ).resolves.toBeUndefined()
+  })
+
+  it('names the lists that are not linked to it', async () => {
+    fs.mkdirSync(path.join(folder, 'People'))
+    await writeWorkbook(
+      path.join(folder, 'People', 'metadata.xlsx'),
+      buildWorkbook('People', { name: 'People', description: '' }),
+    )
+    await expect(checkMainCollection(folder, '')).rejects.toThrow(
+      path.join('People', 'metadata.xlsx'),
+    )
   })
 })
