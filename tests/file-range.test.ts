@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { fileRangeResponse, parseByteRange } from '../src/helpers/file-range'
+import { localFileResponse, parseByteRange } from '../src/helpers/file-range'
 
 describe('parseByteRange', () => {
   it.each([
@@ -24,7 +24,7 @@ describe('parseByteRange', () => {
   )
 })
 
-describe('fileRangeResponse', () => {
+describe('localFileResponse', () => {
   let root: string
   let file: string
   beforeEach(async () => {
@@ -35,7 +35,7 @@ describe('fileRangeResponse', () => {
   afterEach(() => rm(root, { recursive: true, force: true }))
 
   it('returns only the requested bytes', async () => {
-    const response = await fileRangeResponse(file, 'bytes=2-5')
+    const response = await localFileResponse(file, 'bytes=2-5')
     expect(response.status).toBe(206)
     expect(response.headers.get('content-range')).toBe('bytes 2-5/10')
     expect(response.headers.get('content-length')).toBe('4')
@@ -43,10 +43,17 @@ describe('fileRangeResponse', () => {
     expect(await response.text()).toBe('2345')
   })
 
+  it('returns the whole file when no part is asked for', async () => {
+    const response = await localFileResponse(file, null)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-length')).toBe('10')
+    expect(await response.text()).toBe('0123456789')
+  })
+
   it('reports ranges and files that do not exist', async () => {
-    expect((await fileRangeResponse(file, 'bytes=50-')).status).toBe(416)
+    expect((await localFileResponse(file, 'bytes=50-')).status).toBe(416)
     expect(
-      (await fileRangeResponse(path.join(root, 'gone.mp4'), 'bytes=0-')).status,
+      (await localFileResponse(path.join(root, 'gone.mp4'), 'bytes=0-')).status,
     ).toBe(404)
   })
 })

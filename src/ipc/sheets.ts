@@ -15,6 +15,7 @@ import {
 } from '../helpers/root-dataset'
 import {
   addSheetRow,
+  checkWorkbooksUnlocked,
   deleteSheetRows,
   readSheet,
   readWorkbook,
@@ -140,6 +141,7 @@ export function registerSheetHandlers(): void {
   // that received a Files sheet; entity-vocabulary workbooks self-exclude.
   ipcMain.handle('reconcile-files-tabs', async (_event, rootFolder: string) => {
     const metadataFiles = await collectMetadataFiles(rootFolder)
+    await checkWorkbooksUnlocked(metadataFiles)
 
     let collections = 0
     let files = 0
@@ -181,7 +183,7 @@ export function registerSheetHandlers(): void {
         : false
       const isPartOf =
         isChild && rootFolder ? await ensureTopLevelCollection(rootFolder) : ''
-      const xlsxPath = folderPath + '/metadata.xlsx'
+      const xlsxPath = path.join(folderPath, 'metadata.xlsx')
       const workbook = buildWorkbook('RepositoryObject', {
         ...meta,
         identifier,

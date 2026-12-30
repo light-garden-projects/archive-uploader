@@ -34,6 +34,15 @@ Each shared list (people, places, languages, licences, organisations, tags, coll
 - `src/helpers/`: logic. Files named `use-*` are React hooks; most others have no UI.
 - `help-site/`: the public site, partly generated from `src/config` and `src/types`. Changing field labels changes the site.
 
+## Windows
+
+Most of us use macOS, so these are easy to miss:
+
+- **Paths.** The UI joins paths with `/`, so one like `C:\Archive/People` is normal, and works. Paths saved in spreadsheets always use `/`.
+- **Files open in Excel can't be changed.** Save workbooks with `writeWorkbook`, which explains this to the user. Before changing several, call `checkWorkbooksUnlocked`.
+- **Listing folders.** Use `listEntries`. It skips system files, and handles Dropbox and OneDrive folders that are only online.
+- **Paths over 260 characters** work in Node and ffmpeg, but not in `sharp` or Chromium. Read and write files with Node, and pass on the contents.
+
 ## Packaging
 
 Vite bundles everything except `sharp`, which `forge.config.ts` copies in and keeps outside the asar archive. Any other native module needs the same treatment, because the Vite plugin leaves `node_modules` out of the app.

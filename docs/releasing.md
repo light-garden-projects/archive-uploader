@@ -27,7 +27,9 @@ To sign, notarise and build a branch on every platform without releasing it:
 gh workflow run publish.yml --ref <branch>
 ```
 
-The apps are attached to the workflow run for 14 days. Do this after changing dependencies, `forge.config.ts` or anything about packaging.
+The apps are attached to the workflow run for 14 days. Each one is also opened with a made-up archive to check the basics: thumbnails load, and items can be added and edited. To run that on your own computer, use `npm run package`, then `npm run smoke`.
+
+**Do this before every release.** PR checks don't open the app, and don't run on Windows.
 
 ## Check the release
 

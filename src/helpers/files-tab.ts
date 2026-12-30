@@ -1,4 +1,3 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import * as XLSX from 'xlsx'
 import { DEPICTION_FIELD_NAME } from '../config/depiction-config'
@@ -8,6 +7,7 @@ import {
   TypeColumns,
 } from '../types/types'
 import { deriveFileRowsFromItems } from './file-linkage'
+import { listEntries } from './list-entries'
 import {
   findSheetName,
   getSheetRows,
@@ -201,13 +201,11 @@ export async function collectMetadataFiles(
 ): Promise<string[]> {
   const found: string[] = []
   const walk = async (dir: string): Promise<void> => {
-    const dirents = await fs.promises.readdir(dir, { withFileTypes: true })
-    for (const dirent of dirents) {
-      if (dirent.name.startsWith('.') || dirent.name.startsWith('~$')) continue
-      const entryPath = path.join(dir, dirent.name)
-      if (dirent.isDirectory()) {
+    for (const entry of await listEntries(dir)) {
+      const entryPath = path.join(dir, entry.name)
+      if (entry.isDirectory) {
         await walk(entryPath)
-      } else if (dirent.name.toLowerCase() === 'metadata.xlsx') {
+      } else if (entry.name.toLowerCase() === 'metadata.xlsx') {
         found.push(entryPath)
       }
     }

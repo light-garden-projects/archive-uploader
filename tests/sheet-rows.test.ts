@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import * as XLSX from 'xlsx'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   addSheetRow,
   deleteSheetRows,
@@ -205,5 +205,25 @@ describe('deleteSheetRows', () => {
   it('keeps the header when every row is deleted', async () => {
     await deleteSheetRows(xlsxPath, 'Resources', [0, 1, 2])
     expect(saved()).toEqual([['@id', 'name']])
+  })
+})
+
+describe('a workbook that is open in another program', () => {
+  const locked = Object.assign(new Error('locked'), { code: 'EBUSY' })
+  afterEach(() => vi.restoreAllMocks())
+
+  it('is saved once the other program lets go', async () => {
+    vi.spyOn(fs.promises, 'writeFile').mockRejectedValueOnce(locked)
+    await updateSheetRow(xlsxPath, 'Resources', 0, { name: 'New' })
+    expect(saved()[1]).toEqual(['#a', 'New'])
+  })
+
+  it('is left as it was, with an explanation, if it stays open', async () => {
+    const before = saved()
+    vi.spyOn(fs.promises, 'writeFile').mockRejectedValue(locked)
+    await expect(
+      updateSheetRow(xlsxPath, 'Resources', 0, { name: 'New' }),
+    ).rejects.toThrow('is open in another program')
+    expect(saved()).toEqual(before)
   })
 })

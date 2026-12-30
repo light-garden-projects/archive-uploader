@@ -68,14 +68,16 @@ export async function writeDepictionThumbnail(
   }
 
   await fs.promises.mkdir(path.dirname(thumbnailAbsolute), { recursive: true })
-  await sharp(sourceAbsolute)
+  // sharp can't open Windows paths over 260 characters, but Node can.
+  const thumbnail = await sharp(await fs.promises.readFile(sourceAbsolute))
     .rotate()
     .resize(THUMBNAIL_SIZE_PX, THUMBNAIL_SIZE_PX, {
       fit: 'cover',
       position: 'attention',
     })
     .jpeg({ quality: 72, mozjpeg: true })
-    .toFile(thumbnailAbsolute)
+    .toBuffer()
+  await fs.promises.writeFile(thumbnailAbsolute, thumbnail)
 
   return thumbnailRelativePath
 }

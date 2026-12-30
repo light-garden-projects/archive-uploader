@@ -20,7 +20,7 @@ import {
   isArchiveEditableWorkbookPath,
 } from '../helpers/archive-workbooks'
 import { dataTypeLabels, labelToDataTypeMap } from '../config/datatype-labels'
-import { DRAWER_WIDTH } from '../config/ui-config'
+import { DRAWER_WIDTH, SHOW_IN_FOLDER_LABEL } from '../config/ui-config'
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -279,7 +279,7 @@ export default function BrowserPage() {
               setContextMenu(null)
             }}
           >
-            Show in Finder
+            {SHOW_IN_FOLDER_LABEL}
           </button>
           {!contextMenu.entry.isDirectory &&
             isPreviewableExtension(contextMenu.entry.ext) && (

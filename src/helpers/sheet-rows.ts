@@ -16,9 +16,48 @@ export async function writeWorkbook(
   xlsxPath: string,
   workbook: XLSX.WorkBook,
 ): Promise<void> {
-  await fs.promises.writeFile(
-    xlsxPath,
-    XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }),
+  const data = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
+  await whenUnlocked(xlsxPath, () => fs.promises.writeFile(xlsxPath, data))
+}
+
+const LOCK_RETRIES = 5
+const LOCK_RETRY_MS = 200
+
+// Windows won't change a file that another program holds open. Dropbox does so
+// for a moment while syncing, so try again. Excel does until it's closed.
+async function whenUnlocked<T>(
+  xlsxPath: string,
+  action: () => Promise<T>,
+): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await action()
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EBUSY') throw err
+      if (attempt >= LOCK_RETRIES) {
+        const folderName = path.basename(path.dirname(xlsxPath))
+        throw new Error(
+          `${path.basename(xlsxPath)} in the "${folderName}" folder is open in ` +
+            'another program, such as Excel. Close it there and try again.',
+        )
+      }
+      await new Promise((resolve) => setTimeout(resolve, LOCK_RETRY_MS))
+    }
+  }
+}
+
+// Call before changing several workbooks, so that one locked file can't stop
+// the work halfway.
+export async function checkWorkbooksUnlocked(
+  xlsxPaths: string[],
+): Promise<void> {
+  await Promise.all(
+    xlsxPaths.map((xlsxPath) =>
+      whenUnlocked(xlsxPath, async () => {
+        const file = await fs.promises.open(xlsxPath, 'r+')
+        await file.close()
+      }),
+    ),
   )
 }
 

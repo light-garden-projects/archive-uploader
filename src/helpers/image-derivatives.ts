@@ -4,7 +4,7 @@
 // A leaf capability — callers choose the destination path and options, so extra
 // sizes (e.g. small thumbnails) are just additional calls.
 import path from 'node:path'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 import sharp from 'sharp'
 
@@ -47,7 +47,8 @@ export async function createImageDerivative(
 
   await mkdir(path.dirname(destAbsolute), { recursive: true })
 
-  const resized = sharp(sourceAbsolute)
+  // sharp can't open Windows paths over 260 characters, but Node can.
+  const resized = sharp(await readFile(sourceAbsolute))
     .rotate()
     .resize(maxDimension, maxDimension, {
       fit: 'inside',
@@ -59,7 +60,8 @@ export async function createImageDerivative(
       ? resized.webp({ quality })
       : resized.jpeg({ quality, mozjpeg: true })
 
-  const info = await encoded.toFile(destAbsolute)
+  const { data, info } = await encoded.toBuffer({ resolveWithObject: true })
+  await writeFile(destAbsolute, data)
 
   return {
     path: destAbsolute,

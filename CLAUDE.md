@@ -8,6 +8,7 @@ Electron, React and TypeScript desktop app for describing files in an archive fo
 - `npx vitest run tests/file-linkage.test.ts`: one test file
 - `npm start`: run the app
 - `npm run package`: build it locally. Run after changing dependencies, `forge.config.ts` or Vite config
+- `npm run smoke`: open the packaged app and check the basics. Run `npm run package` first
 - `npm run help:build`: build the help site. Run after changing `src/config` or `src/types`
 
 ## Read before working on
@@ -23,6 +24,7 @@ Electron, React and TypeScript desktop app for describing files in an archive fo
 - Branch from `main` (`feat/…`, `fix/…`, `chore/…`, `docs/…`), open a PR and link the issue. Dan reviews and merges.
 - Open one PR at a time, always against `main`. Don't stack PRs unless asked.
 - Commit messages start with `feat:`, `fix:`, `chore:`, `refactor:`, `docs:` or `ci:`.
+- **Keep tests few and fast.** Test the basics before a release, not every button: people will report small things. Always test what nobody would notice in time: losing someone's data, or publishing something not marked publishable. PR checks should stay around a minute. Before adding a test, ask whether it's worth maintaining.
 - Update the docs in the same PR as the behaviour they describe.
 
 ## Rules
@@ -35,7 +37,7 @@ Electron, React and TypeScript desktop app for describing files in an archive fo
 
 ## Conventions
 
-- Put new logic in `src/helpers/` with a test, not in `main.ts` or `src/ipc/`. Those only connect it to the UI.
+- Put new logic in `src/helpers/`, where it can be tested, not in `main.ts` or `src/ipc/`. Those only connect it to the UI.
 - Prefer `src/config/` over special cases in components.
 - Prettier style: no semicolons, single quotes, trailing commas.
 - TypeScript `strict` is off, so check for `null` and missing values yourself.
