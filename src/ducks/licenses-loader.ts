@@ -68,8 +68,6 @@ const mapRowsToLicenses = (sheet: SheetData): License[] => {
       '@id': id,
       '@type': 'ldac:DataReuseLicense',
       name,
-      'ldac:allowTextIndex':
-        getCell(row, indexMap, 'ldac:allowTextIndex').toUpperCase() === 'TRUE',
     }
 
     const description = getCell(row, indexMap, 'description')

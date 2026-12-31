@@ -26,10 +26,8 @@ const FIELD_LABELS: Record<string, string> = {
   isRef_mentions: '🧑‍🧑‍🧒‍🧒 Depicted / Mentioned', // schema.org — https://schema.org/mentions
   isRef_contentLocation: '📍 Content Location', // schema.org — https://schema.org/contentLocation
   isRef_locationCreated: '🖌️ Created At', // schema.org — https://schema.org/locationCreated
-  isRef_location: '📍 Location', // schema.org — https://schema.org/location
   isRef_inLanguage: '🗣️ In Languages', // schema.org — https://schema.org/inLanguage
   isRef_hasPart: '📎 Files', // schema.org — https://schema.org/hasPart
-  isRef_sameAs: '🔗 Alternative license location', // schema.org — https://schema.org/sameAs
   isRef_license: '📜 License', // schema.org — https://schema.org/license
   isRef_author: '👤 Author', // schema.org — https://schema.org/author
   isRef_publisher: '🏛️ Publisher', // schema.org — https://schema.org/publisher
@@ -122,16 +120,12 @@ const FIELD_DESCRIPTIONS: Record<string, string> = {
     "The latitude of the item's location, in decimal degrees. The range of valid values is -90 to 90. ",
   longitude:
     "The longitude of the item's location, in decimal degrees. The range of valid values is -180 to 180.",
-  gender: 'The gender of the person.',
   birthDate: 'The date the person was born, as a full date (YYYY-MM-DD).',
   isRef_creator:
     'The people who made the item, e.g. the photographer, artist or author.',
   isRef_contributor:
     'Other people who helped make the item, e.g. an interviewer, editor or translator.',
-  isRef_location: 'Where the organisation is located.',
   url: 'The official website.',
-  'ldac:allowTextIndex':
-    'Whether text covered by this license may be indexed for searching.',
   isRef_image:
     'A single image that represents this item in the archive. This is additional to any files attached to the item, and is used as a thumbnail in lists and search results.',
   isRef_license:
@@ -145,7 +139,7 @@ const FIELD_DESCRIPTIONS: Record<string, string> = {
   'isRef_ldac:subjectLanguage':
     'The language(s) this collection is about — its subject matter — as opposed to the language(s) it is written or spoken in. Choose from the languages defined in your archive.',
   'ldac:metadataIsPublic':
-    'Whether this collection’s metadata (its catalogue description — not the data files themselves) may be shown publicly. Off by default; tick it only if the descriptive metadata is cleared for public view.',
+    'Whether this collection’s metadata (its catalogue description — not the data files themselves) may be shown publicly. This is a note for language archives such as LDaCA. It does not control what Balachi publishes: only "Publish" does.',
 }
 
 // Per-type overrides for field descriptions. When a field means something
@@ -161,8 +155,6 @@ const FIELD_DESCRIPTION_OVERRIDES: Partial<
     '@type':
       'The type of this license. This is set automatically based on whether the license is a URL or a file, and does not need to be edited manually.',
     description: 'A description of the license.',
-    isRef_sameAs:
-      'Another copy of the same license, e.g. the web address of a license that is also saved as a file.',
     isRef_isPartOf: 'The collection this license belongs to.',
   },
   File: {

@@ -82,7 +82,6 @@ const VALUE_KINDS: Record<string, string> = {
   longitude: NUMBER,
   'custom:isPublishable': TRUE_FALSE,
   'ldac:metadataIsPublic': TRUE_FALSE,
-  'ldac:allowTextIndex': TRUE_FALSE,
 }
 
 type Field = { name: string; kind: string; meaning: string }

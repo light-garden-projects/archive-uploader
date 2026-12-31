@@ -46,7 +46,6 @@ const defineEntityFields =
 // People
 // https://www.ldaca.edu.au/resources/user-guides/crate-o/convert-spreadsheet/#people
 export type Person = BaseItem & {
-  gender?: string
   birthDate?: string
 }
 
@@ -60,7 +59,6 @@ export type Language = BaseItem & {
 export type Organization = BaseItem & {
   url?: string // Official website (schema:url)
   sameAs?: string // External identifying URL, e.g. a ROR or Wikidata page (schema:sameAs)
-  isRef_location?: string // Where the organisation is located (schema:location)
 }
 
 // https://www.ldaca.edu.au/resources/user-guides/crate-o/convert-spreadsheet/#objects
@@ -89,8 +87,6 @@ export type RepositoryObject = BaseItem & {
 }
 
 export type License = BaseItem & {
-  'ldac:allowTextIndex': boolean // Determines whether the collection text can be indexed for search purposes. Requires a Boolean value (TRUE or FALSE).
-  isRef_sameAs?: string
   isRef_isPartOf?: string
 }
 
@@ -171,7 +167,6 @@ export const ENTITY_FIELD_REGISTRY: {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
-    'gender',
     'birthDate',
     'custom:isPublishable',
   ]),
@@ -210,7 +205,6 @@ export const ENTITY_FIELD_REGISTRY: {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
-    'isRef_location',
     'url',
     'sameAs',
     'custom:isPublishable',
@@ -272,8 +266,6 @@ export const ENTITY_FIELD_REGISTRY: {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
-    'ldac:allowTextIndex',
-    'isRef_sameAs',
     'isRef_isPartOf',
     'custom:isPublishable',
   ]),
@@ -361,7 +353,6 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
-    'gender',
     'birthDate',
     'custom:isPublishable',
   ],
@@ -373,7 +364,6 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
-    'isRef_location',
     'url',
     'sameAs',
     'custom:isPublishable',
@@ -445,8 +435,6 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
-    'ldac:allowTextIndex',
-    'isRef_sameAs',
     'isRef_isPartOf',
     'custom:isPublishable',
   ],
@@ -594,8 +582,6 @@ export const spreadsheets: Record<SpreadsheetType, SpreadsheetSchema> = {
             '',
             '',
             '',
-            'TRUE',
-            'CC_BY_4.0.txt',
             './',
           ],
           [
@@ -605,8 +591,6 @@ export const spreadsheets: Record<SpreadsheetType, SpreadsheetSchema> = {
             'You are free to: Share — copy and redistribute the material in any medium or format for any purpose, even commercially. The licensor cannot revoke these freedoms as long as you follow the license terms.',
             '',
             '',
-            '',
-            'TRUE',
             '',
             './',
           ],
@@ -618,8 +602,6 @@ export const spreadsheets: Record<SpreadsheetType, SpreadsheetSchema> = {
             '',
             '',
             '',
-            'TRUE',
-            '',
             './',
           ],
           [
@@ -630,8 +612,6 @@ export const spreadsheets: Record<SpreadsheetType, SpreadsheetSchema> = {
             '',
             '',
             '',
-            'TRUE',
-            'https://creativecommons.org/licenses/by/4.0/',
             './',
           ],
         ],
