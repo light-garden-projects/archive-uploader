@@ -7,7 +7,7 @@
     <link rel="icon" href="../favicon.ico" sizes="any" />
     <link rel="stylesheet" href="../styles.css" />
   </head>
-  <body>
+  <body class="wide-page">
     <!--
       Edit the text here freely, but keep the capitalised placeholder comments
       below: data-format.ts replaces them with tables made from the app's
@@ -29,7 +29,7 @@
     <main class="wrap data-format">
       <section class="intro">
         <p>
-          An archive is a set of <strong>entities</strong>, such as items and
+          An archive is a set of <strong>entities</strong>, such as photos and
           people, and the <strong>relationships</strong> between them. Each
           entity has an <code>id</code>, a list of <code>types</code>, and the
           fields listed here as its <code>properties</code>. A relationship has
@@ -43,10 +43,6 @@
             >upload format</a
           >.
         </p>
-        <p>
-          Jump to:
-          <!--ENTITY_LINKS-->
-        </p>
 
         <h2>Things to allow for</h2>
         <ul>
@@ -56,8 +52,10 @@
             by hand, so a value may not be in the expected form.
           </li>
           <li>
-            <strong>Fields that aren't listed here can appear</strong>, because
-            spreadsheets can have extra or older columns, such as
+            <strong
+              >Fields and relationships that aren't listed here can
+              appear</strong
+            >, because spreadsheets can have extra or older columns, such as
             <code>dateAdded</code> or <code>depiction</code>. Keep them rather
             than refuse them.
           </li>
@@ -68,22 +66,27 @@
             >, such as the web address of a licence.
           </li>
           <li>
-            <strong>The same name can be a field or a relationship.</strong>
-            <code>sameAs</code> is a relationship on licences, and a field
-            everywhere else.
-          </li>
-          <li>
             <strong>Ids are only unique within one archive.</strong>
           </li>
         </ul>
       </section>
 
       <section>
-        <h2>All relationships</h2>
-        <!--ALL_RELATIONSHIPS-->
+        <h2>Entity types</h2>
+        <ul>
+          <!--ENTITY_TYPES-->
+        </ul>
       </section>
 
-      <!--ENTITIES-->
+      <section>
+        <h2>Fields</h2>
+        <!--FIELDS-->
+      </section>
+
+      <section>
+        <h2>Relationships</h2>
+        <!--RELATIONSHIPS-->
+      </section>
     </main>
 
     <footer class="site-footer">

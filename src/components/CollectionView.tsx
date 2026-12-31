@@ -92,17 +92,14 @@ function mapRowToPerson(headers: string[], row: string[]): Person | null {
   }
 
   const descriptionIndex = getHeaderIndex(headers, 'description')
-  const genderIndex = getHeaderIndex(headers, 'gender')
   const birthDateIndex = getHeaderIndex(headers, 'birthDate')
 
   const description =
     descriptionIndex >= 0 ? String(row[descriptionIndex] ?? '').trim() : ''
-  const gender = genderIndex >= 0 ? String(row[genderIndex] ?? '').trim() : ''
   const birthDate =
     birthDateIndex >= 0 ? String(row[birthDateIndex] ?? '').trim() : ''
 
   if (description) person.description = description
-  if (gender) person.gender = gender
   if (birthDate) person.birthDate = birthDate
 
   return person

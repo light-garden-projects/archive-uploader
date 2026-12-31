@@ -384,9 +384,8 @@ main.wrap {
   margin-top: 40px;
 }
 
-.data-format h3 {
-  margin: 24px 0 8px;
-  font-size: 1rem;
+.wide-page {
+  --wrap: 1080px;
 }
 
 .data-format li {
@@ -407,7 +406,7 @@ main.wrap {
 
 .table-scroll table {
   width: 100%;
-  min-width: 600px;
+  min-width: 760px;
   border-collapse: collapse;
   font-size: 0.92rem;
 }

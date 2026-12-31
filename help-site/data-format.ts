@@ -24,35 +24,24 @@ import { escapeHtml } from './html'
 
 const REFERENCE_PREFIX = 'isRef_'
 
-type EntityInfo = { name: string; types: string; note?: string }
+// The types that reach the backend, in reading order, with anything a developer
+// should know about them.
+const ENTITY_NOTES = {
+  RepositoryObject: 'A photo, recording, document or object.',
+  RepositoryCollection:
+    'A group of entities. It has two types: Dataset and RepositoryCollection. The main collection always has the id "./", and its identifier is the archiveId.',
+  Person: '',
+  Organization: '',
+  Place: '',
+  Language: '',
+  'ldac:DataReuseLicense':
+    'A licence. One saved as a file also has the type File.',
+  DefinedTerm: 'A tag.',
+  File: 'Its id is the path of the file inside the archive.',
+} satisfies Partial<Record<EditableEntityType, string>>
 
-// The types that reach the backend, in reading order.
-const ENTITIES = {
-  RepositoryObject: { name: 'Item', types: '["RepositoryObject"]' },
-  RepositoryCollection: {
-    name: 'Collection',
-    types: '["Dataset", "RepositoryCollection"]',
-    note: 'The main collection always has the id "./". Its identifier is the archiveId.',
-  },
-  Person: { name: 'Person', types: '["Person"]' },
-  Organization: { name: 'Organisation', types: '["Organization"]' },
-  Place: { name: 'Place', types: '["Place"]' },
-  Language: { name: 'Language', types: '["Language"]' },
-  'ldac:DataReuseLicense': {
-    name: 'Licence',
-    types: '["ldac:DataReuseLicense"]',
-    note: 'A licence saved as a file also has the type "File".',
-  },
-  DefinedTerm: { name: 'Tag', types: '["DefinedTerm"]' },
-  File: {
-    name: 'File',
-    types: '["File"]',
-    note: 'The id is the path of the file inside the archive.',
-  },
-} satisfies Partial<Record<EditableEntityType, EntityInfo>>
-
-type EntityType = keyof typeof ENTITIES
-const ENTITY_TYPES = Object.keys(ENTITIES) as EntityType[]
+type EntityType = keyof typeof ENTITY_NOTES
+const ENTITY_TYPES = Object.keys(ENTITY_NOTES) as EntityType[]
 const NOT_FILES = ENTITY_TYPES.filter((type) => type !== 'File')
 
 const VOCABULARY_TARGETS: Record<ControlledVocabularySource, EntityType> = {
@@ -82,7 +71,6 @@ const VALUE_KINDS: Record<string, string> = {
   longitude: NUMBER,
   'custom:isPublishable': TRUE_FALSE,
   'ldac:metadataIsPublic': TRUE_FALSE,
-  'ldac:allowTextIndex': TRUE_FALSE,
 }
 
 type Field = { name: string; kind: string; meaning: string }
@@ -194,12 +182,36 @@ function describe(type: EntityType): {
 
 const code = (value: string) => `<code>${escapeHtml(value)}</code>`
 
-const entityLinks = (types: EntityType[]) =>
-  types
-    .map((type) => `<a href="#${anchor(type)}">${ENTITIES[type].name}</a>`)
-    .join(', ')
+// The app's help text calls everything an item. Its users know that word, but the
+// backend says entity.
+const sayEntity = (text: string) =>
+  text.replace(/\bitems\b/g, 'entities').replace(/\bitem\b/g, 'entity')
 
-const anchor = (type: EntityType) => ENTITIES[type].name.toLowerCase()
+function renderTypes(types: EntityType[]): string {
+  if (types.length === ENTITY_TYPES.length) return 'All'
+  if (NOT_FILES.every((type) => types.includes(type))) {
+    return `All except ${code('File')}`
+  }
+  return types.map(code).join(', ')
+}
+
+type Meaning = { text: string; types: EntityType[] }
+
+// Some fields mean different things on different types. The most common meaning
+// goes first, without a label unless another is just as common.
+function renderMeanings(meanings: Meaning[]): string {
+  const sorted = [...meanings].sort((a, b) => b.types.length - a.types.length)
+  const hasMain =
+    sorted.length === 1 || sorted[0].types.length > sorted[1].types.length
+  return sorted
+    .map(({ text, types }, index) => {
+      const meaning = escapeHtml(sayEntity(text))
+      return hasMain && index === 0
+        ? meaning
+        : `${renderTypes(types)}: ${meaning}`
+    })
+    .join('<br />')
+}
 
 function renderTable(headings: string[], rows: string[][]): string {
   const row = (tag: string, cells: string[]) =>
@@ -212,68 +224,75 @@ function renderTable(headings: string[], rows: string[][]): string {
   ].join('\n')
 }
 
-function renderEntity(type: EntityType): string {
-  const { name, types, note }: EntityInfo = ENTITIES[type]
-  const { fields, relationships } = describe(type)
-  return [
-    `<section class="format-entity" id="${anchor(type)}">`,
-    `<h2>${name}</h2>`,
-    `<p>Types: ${code(types)}${note ? `. ${escapeHtml(note)}` : ''}</p>`,
-    '<h3>Fields</h3>',
-    renderTable(
-      ['Name', 'Value', 'Meaning'],
-      fields.map((field) => [
-        code(field.name),
-        escapeHtml(field.kind),
-        escapeHtml(field.meaning),
-      ]),
-    ),
-    '<h3>Relationships</h3>',
-    renderTable(
-      ['Name', 'Points to', 'How many', 'Meaning'],
-      relationships.map((relationship) => [
-        code(relationship.name),
-        entityLinks(relationship.targets),
-        relationship.many ? 'Many' : 'One',
-        escapeHtml(relationship.meaning),
-      ]),
-    ),
-    '</section>',
-  ].join('\n')
-}
+type Row<T> = T & { types: EntityType[]; meanings: Meaning[] }
 
-// One row for each relationship name, or more if it points to different things.
-function renderAllRelationships(): string {
-  const rows = new Map<
-    string,
-    { name: string; sources: EntityType[]; targets: EntityType[] }
-  >()
+// One row for everything with the same key, noting which types use it. The ones
+// used by the most types come first.
+function groupByKey<T extends { meaning: string }>(
+  listFor: (type: EntityType) => T[],
+  keyOf: (entry: T) => string,
+): Row<T>[] {
+  const rows = new Map<string, Row<T>>()
   for (const type of ENTITY_TYPES) {
-    for (const { name, targets } of describe(type).relationships) {
-      const key = `${name} ${targets.join()}`
-      const row = rows.get(key) ?? { name, sources: [], targets }
-      row.sources.push(type)
+    for (const entry of listFor(type)) {
+      const key = keyOf(entry)
+      const row = rows.get(key) ?? { ...entry, types: [], meanings: [] }
+      row.types.push(type)
+      const known = row.meanings.find(({ text }) => text === entry.meaning)
+      if (known) known.types.push(type)
+      else row.meanings.push({ text: entry.meaning, types: [type] })
       rows.set(key, row)
     }
   }
+  return [...rows.values()].sort((a, b) => b.types.length - a.types.length)
+}
+
+function renderFields(): string {
+  const rows = groupByKey(
+    (type) => describe(type).fields,
+    ({ name }) => name,
+  )
   return renderTable(
-    ['From', 'Relationship', 'To'],
-    [...rows.values()]
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ name, sources, targets }) => [
-        entityLinks(sources),
-        code(name),
-        entityLinks(targets),
-      ]),
+    ['Name', 'Used on', 'Value', 'Meaning'],
+    rows.map(({ name, types, kind, meanings }) => [
+      code(name),
+      renderTypes(types),
+      escapeHtml(kind),
+      renderMeanings(meanings),
+    ]),
   )
 }
+
+// A relationship has more than one row if it points to different things.
+function renderRelationships(): string {
+  const rows = groupByKey(
+    (type) => describe(type).relationships,
+    ({ name, targets, many }) => [name, many, ...targets].join(' '),
+  )
+  return renderTable(
+    ['From', 'Relationship', 'To', 'How many', 'Meaning'],
+    rows.map(({ name, types, targets, many, meanings }) => [
+      renderTypes(types),
+      code(name),
+      renderTypes(targets),
+      many ? 'Many' : 'One',
+      renderMeanings(meanings),
+    ]),
+  )
+}
+
+const renderEntityTypes = () =>
+  ENTITY_TYPES.map((type) => {
+    const note: string = ENTITY_NOTES[type]
+    return `<li>${code(type)}${note ? `: ${escapeHtml(note)}` : ''}</li>`
+  }).join('\n')
 
 export function buildDataFormat(outDir: string, helpDir: string): void {
   let html = readFileSync(join(helpDir, 'data-format.html'), 'utf8')
   const replacements: Record<string, string> = {
-    '<!--ENTITY_LINKS-->': entityLinks(ENTITY_TYPES),
-    '<!--ALL_RELATIONSHIPS-->': renderAllRelationships(),
-    '<!--ENTITIES-->': ENTITY_TYPES.map(renderEntity).join('\n'),
+    '<!--ENTITY_TYPES-->': renderEntityTypes(),
+    '<!--FIELDS-->': renderFields(),
+    '<!--RELATIONSHIPS-->': renderRelationships(),
   }
   for (const [token, value] of Object.entries(replacements)) {
     if (!html.includes(token)) {

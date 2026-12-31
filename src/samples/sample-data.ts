@@ -52,6 +52,7 @@ function monaLisaObject(): RepositoryObject {
     'custom:dateCreatedApproximate': 'c. 1503–1519',
     isRef_creator: 'leonardo-da-vinci',
     isRef_mentions: 'lisa-del-giocondo',
+    isRef_locationCreated: 'florence',
     'isRef_custom:holdingOrganisation': 'musee-du-louvre',
     isRef_hasPart: SAMPLE_IMAGE_FILENAME,
     isRef_image: SAMPLE_IMAGE_FILENAME,
@@ -92,19 +93,18 @@ const SAMPLE_ORGANIZATIONS: Organization[] = [
       'Example organisation — the museum that holds the item above. Replace with an organisation referred to by your own items.',
     url: 'https://www.louvre.fr/',
     sameAs: 'https://www.wikidata.org/wiki/Q19675',
-    isRef_location: 'paris',
   },
 ]
 
 const SAMPLE_PLACES: Place[] = [
   {
-    '@id': 'paris',
+    '@id': 'florence',
     '@type': 'Place',
-    name: 'Paris',
+    name: 'Florence',
     description:
-      'Example place — where the holding organisation above is located. Replace with a place referred to by your own items.',
-    latitude: '48.8566',
-    longitude: '2.3522',
+      'Example place — where the item above was created. Replace with a place referred to by your own items.',
+    latitude: '43.7696',
+    longitude: '11.2558',
   },
 ]
 
