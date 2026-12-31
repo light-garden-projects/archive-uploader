@@ -33,3 +33,10 @@ Local development (recommended):
 3. Restart the Electron dev process.
 
 If no token is configured, the map picker shows a warning and manual latitude/longitude entry still works.
+
+## For developers
+
+- [Making a release](docs/releasing.md)
+- [How the app is structured](docs/architecture.md)
+- [Spreadsheets and columns](docs/data-model.md)
+- [Publishing, and what becomes public](docs/publishing.md)
