@@ -5,22 +5,18 @@ import {
   DEPICTION_IMAGE_EXTENSIONS,
   hasAllowedDepictionExtension,
 } from '../config/depiction-config'
+import { listEntries } from '../helpers/list-entries'
 import { isPathWithin } from '../helpers/path-within'
 
 export function registerFileHandlers(): void {
   ipcMain.handle('list-folder', async (_event, folderPath: string) => {
-    const dirents = await fs.promises.readdir(folderPath, {
-      withFileTypes: true,
-    })
-    const entries = dirents
-      .filter((d) => !d.name.startsWith('.') && !d.name.startsWith('~$'))
-      .map((d) => {
-        const isDirectory = d.isDirectory()
-        const ext = isDirectory
-          ? ''
-          : path.extname(d.name).slice(1).toLowerCase()
-        return { name: d.name, isDirectory, ext }
-      })
+    const entries = (await listEntries(folderPath)).map(
+      ({ name, isDirectory }) => ({
+        name,
+        isDirectory,
+        ext: isDirectory ? '' : path.extname(name).slice(1).toLowerCase(),
+      }),
+    )
     entries.sort((a, b) => {
       if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1
       return a.name.localeCompare(b.name)
@@ -182,15 +178,12 @@ export function registerFileHandlers(): void {
         throw new Error('The scanned folder must be inside the archive folder.')
       }
 
-      const entries = await fs.promises.readdir(scanFolderAbsolute, {
-        withFileTypes: true,
-      })
+      const entries = await listEntries(scanFolderAbsolute)
 
       const relativePaths = entries
-        .filter((entry) => entry.isFile())
+        .filter((entry) => !entry.isDirectory && !entry.isLink)
         .map((entry) => entry.name)
-        // Skip hidden/system files and spreadsheets (e.g. metadata.xlsx).
-        .filter((name) => !name.startsWith('.'))
+        // Skip spreadsheets (e.g. metadata.xlsx).
         .filter((name) => !name.toLowerCase().endsWith('.xlsx'))
         .map((name) =>
           path

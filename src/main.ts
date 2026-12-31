@@ -1,8 +1,8 @@
-import { app, BrowserWindow, ipcMain, net, protocol } from 'electron'
+import { app, BrowserWindow, ipcMain, protocol } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import started from 'electron-squirrel-startup'
-import { fileRangeResponse } from './helpers/file-range'
+import { localFileResponse } from './helpers/file-range'
 import {
   LOCAL_FILE_SCHEME,
   localFileUrlToFileUrl,
@@ -76,10 +76,10 @@ const createWindow = () => {
 app.on('ready', () => {
   protocol.handle(LOCAL_FILE_SCHEME, (request) => {
     const fileUrl = localFileUrlToFileUrl(request.url)
-    const range = request.headers.get('range')
-    return range
-      ? fileRangeResponse(fileURLToPath(fileUrl), range)
-      : net.fetch(fileUrl)
+    return localFileResponse(
+      fileURLToPath(fileUrl),
+      request.headers.get('range'),
+    )
   })
   if (process.platform === 'darwin' && isDev) {
     app.dock!.setIcon(path.join(process.cwd(), 'src/icons/logo.png'))

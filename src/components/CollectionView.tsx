@@ -23,7 +23,7 @@ import { getFieldDisplayLabel } from '../config/field-labels'
 import { parseHasPartPaths } from '../helpers/file-linkage'
 import { UiIcons } from '../config/icons'
 import type { Person, Organization } from '../types/types'
-import { DRAWER_WIDTH } from '../config/ui-config'
+import { DRAWER_WIDTH, SHOW_IN_FOLDER_LABEL } from '../config/ui-config'
 
 type SheetState = SheetData | null | 'empty' | 'missing'
 
@@ -559,7 +559,7 @@ export default function CollectionView({ xlsxPath }: Props) {
                 e.stopPropagation()
                 void window.api.showInFinder(xlsxPath)
               }}
-              title="Show in Finder"
+              title={SHOW_IN_FOLDER_LABEL}
             >
               ↗️
             </button>
