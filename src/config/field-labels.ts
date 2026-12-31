@@ -87,7 +87,7 @@ const FIELD_DESCRIPTIONS: Record<string, string> = {
   isRef_locationCreated:
     'The location where the item was created. You only need to fill this in if it is different from the content location.',
   'custom:isPublishable':
-    'If checked, the item will be included in the public-facing website. If unchecked, it will be hidden from public view.',
+    'If checked, this will be included in the public-facing website. If unchecked, it will be hidden from public view, and so will any links to it.',
   isRef_inLanguage:
     'The language(s) spoken in the item, e.g. the language of a video or audio recording.',
   'custom:dateAdded':
@@ -122,6 +122,16 @@ const FIELD_DESCRIPTIONS: Record<string, string> = {
     "The latitude of the item's location, in decimal degrees. The range of valid values is -90 to 90. ",
   longitude:
     "The longitude of the item's location, in decimal degrees. The range of valid values is -180 to 180.",
+  gender: 'The gender of the person.',
+  birthDate: 'The date the person was born, as a full date (YYYY-MM-DD).',
+  isRef_creator:
+    'The people who made the item, e.g. the photographer, artist or author.',
+  isRef_contributor:
+    'Other people who helped make the item, e.g. an interviewer, editor or translator.',
+  isRef_location: 'Where the organisation is located.',
+  url: 'The official website.',
+  'ldac:allowTextIndex':
+    'Whether text covered by this license may be indexed for searching.',
   isRef_image:
     'A single image that represents this item in the archive. This is additional to any files attached to the item, and is used as a thumbnail in lists and search results.',
   isRef_license:
@@ -151,6 +161,18 @@ const FIELD_DESCRIPTION_OVERRIDES: Partial<
     '@type':
       'The type of this license. This is set automatically based on whether the license is a URL or a file, and does not need to be edited manually.',
     description: 'A description of the license.',
+    isRef_sameAs:
+      'Another copy of the same license, e.g. the web address of a license that is also saved as a file.',
+    isRef_isPartOf: 'The collection this license belongs to.',
+  },
+  File: {
+    '.folder': 'The folder the file is in.',
+    '.filename': 'The name of the file, including its extension.',
+    name: 'The name of the file.',
+    encodingFormat:
+      'The type of file, as a standard media type, e.g. "image/jpeg".',
+    isRef_isPartOf:
+      'Everything that uses this file, either as one of its files or as its thumbnail image.',
   },
   RepositoryCollection: {
     identifier:

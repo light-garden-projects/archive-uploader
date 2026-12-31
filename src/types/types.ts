@@ -26,6 +26,8 @@ export type BaseItem = {
   'isRef_custom:enteredBy'?: string
   // Image path; header `isRef_image` → emitted as a schema.org/image reference. CSS/thumbnail code keeps the "depiction" name.
   isRef_image?: string
+  // Whether this may be published. Anything but TRUE is withheld.
+  'custom:isPublishable'?: boolean
 }
 
 export type DefinedTermType = 'DefinedTerm'
@@ -64,7 +66,6 @@ export type Organization = BaseItem & {
 // https://www.ldaca.edu.au/resources/user-guides/crate-o/convert-spreadsheet/#objects
 export type RepositoryObject = BaseItem & {
   dateCreated?: string
-  'custom:isPublishable'?: boolean
   isRef_contentLocation?: string
   isRef_locationCreated?: string
   isRef_inLanguage?: string
@@ -110,7 +111,6 @@ export type RepositoryCollection = BaseItem & {
   isRef_inLanguage?: string // References to language entities the collection is in (schema:inLanguage)
   'isRef_ldac:subjectLanguage'?: string // References to language entities the collection is about (ldac:subjectLanguage)
   'ldac:metadataIsPublic'?: boolean // Whether this collection's metadata may be shown publicly (ldac:metadataIsPublic)
-  'custom:isPublishable'?: boolean // Whether this collection may be published to the web app (custom publishing flag)
 }
 
 export type Place = BaseItem & {
@@ -173,6 +173,7 @@ export const ENTITY_FIELD_REGISTRY: {
     'isRef_image',
     'gender',
     'birthDate',
+    'custom:isPublishable',
   ]),
   RepositoryObject: defineEntityFields<RepositoryObject>()([
     '@id',
@@ -212,6 +213,7 @@ export const ENTITY_FIELD_REGISTRY: {
     'isRef_location',
     'url',
     'sameAs',
+    'custom:isPublishable',
   ]),
   Language: defineEntityFields<Language>()([
     '@id',
@@ -223,6 +225,7 @@ export const ENTITY_FIELD_REGISTRY: {
     'isRef_image',
     'custom:languageCode',
     'sameAs',
+    'custom:isPublishable',
   ]),
   Dataset: defineEntityFields<BaseItem>()([
     '@id',
@@ -241,6 +244,7 @@ export const ENTITY_FIELD_REGISTRY: {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
+    'custom:isPublishable',
   ]),
   RepositoryCollection: defineEntityFields<RepositoryCollection>()([
     '@id',
@@ -271,6 +275,7 @@ export const ENTITY_FIELD_REGISTRY: {
     'ldac:allowTextIndex',
     'isRef_sameAs',
     'isRef_isPartOf',
+    'custom:isPublishable',
   ]),
   Place: defineEntityFields<Place>()([
     '@id',
@@ -282,6 +287,7 @@ export const ENTITY_FIELD_REGISTRY: {
     'isRef_image',
     'latitude',
     'longitude',
+    'custom:isPublishable',
   ]),
   Geometry: defineEntityFields<Geometry>()([
     '@id',
@@ -309,6 +315,7 @@ export const ENTITY_FIELD_REGISTRY: {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
+    'custom:isPublishable',
   ]),
 }
 
@@ -356,6 +363,7 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'isRef_image',
     'gender',
     'birthDate',
+    'custom:isPublishable',
   ],
   Organization: [
     '@id',
@@ -368,6 +376,7 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'isRef_location',
     'url',
     'sameAs',
+    'custom:isPublishable',
   ],
   RepositoryObject: [
     '@id',
@@ -398,6 +407,7 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'isRef_image',
     'custom:languageCode',
     'sameAs',
+    'custom:isPublishable',
   ],
   Tag: [
     '@id',
@@ -407,6 +417,7 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'custom:dateAdded',
     'isRef_custom:enteredBy',
     'isRef_image',
+    'custom:isPublishable',
   ],
   Dataset: [
     '@id',
@@ -437,6 +448,7 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'ldac:allowTextIndex',
     'isRef_sameAs',
     'isRef_isPartOf',
+    'custom:isPublishable',
   ],
   Place: [
     '@id',
@@ -448,6 +460,7 @@ export const TypeColumns: { [K in ItemDataType]: (keyof ItemTypeMap[K])[] } = {
     'isRef_image',
     'latitude',
     'longitude',
+    'custom:isPublishable',
   ],
   Geometry: [
     '@id',

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Balachi data format</title>
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <!--
+      Edit the text here freely, but keep the capitalised placeholder comments
+      below: data-format.ts replaces them with tables made from the app's
+      configuration.
+    -->
+    <header class="site-header">
+      <div class="wrap">
+        <nav class="site-nav">
+          <a href="../">← Home</a>
+          <a href="../guide/">Spreadsheet Guide →</a>
+        </nav>
+        <h1>Data format</h1>
+        <p class="tagline">
+          Every field and relationship an archive can have, for developers.
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap data-format">
+      <section class="intro">
+        <p>
+          An archive is a set of <strong>entities</strong>, such as items and
+          people, and the <strong>relationships</strong> between them. Each
+          entity has an <code>id</code>, a list of <code>types</code>, and the
+          fields listed here as its <code>properties</code>. A relationship has
+          a <code>source</code>, a <code>property</code> (its name) and a
+          <code>target</code>.
+        </p>
+        <p>
+          For how changes are sent, with an example, see the
+          <a
+            href="https://github.com/light-garden-projects/archive-uploader/blob/main/docs/upload-format.md"
+            >upload format</a
+          >.
+        </p>
+        <p>
+          Jump to:
+          <!--ENTITY_LINKS-->
+        </p>
+
+        <h2>Things to allow for</h2>
+        <ul>
+          <li>
+            <strong>Almost any field can be missing.</strong> Values are nearly
+            always text, including dates and numbers. Spreadsheets can be edited
+            by hand, so a value may not be in the expected form.
+          </li>
+          <li>
+            <strong>Fields that aren't listed here can appear</strong>, because
+            spreadsheets can have extra or older columns, such as
+            <code>dateAdded</code> or <code>depiction</code>. Keep them rather
+            than refuse them.
+          </li>
+          <li>
+            <strong
+              >A relationship can point to something that isn't in the
+              archive</strong
+            >, such as the web address of a licence.
+          </li>
+          <li>
+            <strong>The same name can be a field or a relationship.</strong>
+            <code>sameAs</code> is a relationship on licences, and a field
+            everywhere else.
+          </li>
+          <li>
+            <strong>Ids are only unique within one archive.</strong>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>All relationships</h2>
+        <!--ALL_RELATIONSHIPS-->
+      </section>
+
+      <!--ENTITIES-->
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          The tables are generated from Balachi's configuration, and updated
+          whenever it changes. They can be slightly ahead of the released app.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
