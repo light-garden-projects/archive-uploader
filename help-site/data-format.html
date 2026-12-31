@@ -7,7 +7,7 @@
     <link rel="icon" href="../favicon.ico" sizes="any" />
     <link rel="stylesheet" href="../styles.css" />
   </head>
-  <body>
+  <body class="wide-page">
     <!--
       Edit the text here freely, but keep the capitalised placeholder comments
       below: data-format.ts replaces them with tables made from the app's
@@ -29,7 +29,7 @@
     <main class="wrap data-format">
       <section class="intro">
         <p>
-          An archive is a set of <strong>entities</strong>, such as items and
+          An archive is a set of <strong>entities</strong>, such as photos and
           people, and the <strong>relationships</strong> between them. Each
           entity has an <code>id</code>, a list of <code>types</code>, and the
           fields listed here as its <code>properties</code>. A relationship has
@@ -42,10 +42,6 @@
             href="https://github.com/light-garden-projects/archive-uploader/blob/main/docs/upload-format.md"
             >upload format</a
           >.
-        </p>
-        <p>
-          Jump to:
-          <!--ENTITY_LINKS-->
         </p>
 
         <h2>Things to allow for</h2>
@@ -76,11 +72,21 @@
       </section>
 
       <section>
-        <h2>All relationships</h2>
-        <!--ALL_RELATIONSHIPS-->
+        <h2>Entity types</h2>
+        <ul>
+          <!--ENTITY_TYPES-->
+        </ul>
       </section>
 
-      <!--ENTITIES-->
+      <section>
+        <h2>Fields</h2>
+        <!--FIELDS-->
+      </section>
+
+      <section>
+        <h2>Relationships</h2>
+        <!--RELATIONSHIPS-->
+      </section>
     </main>
 
     <footer class="site-footer">

@@ -6,16 +6,16 @@ Balachi can already produce the changes. Press 🌐 and it writes them to `.publ
 
 ## The data
 
-An archive is a set of **entities** (people, places, items, files, collections) and **relationships** between them. Both come from an [RO-Crate](https://www.researchobject.org/ro-crate/), a JSON-LD file that Balachi generates from the archive's spreadsheets.
+An archive is a set of **entities** (photos, recordings, people, places, files, collections) and **relationships** between them. Both come from an [RO-Crate](https://www.researchobject.org/ro-crate/), a JSON-LD file that Balachi generates from the archive's spreadsheets.
 
 - [Every field and relationship](https://light-garden-projects.github.io/archive-uploader/data-format/) is listed on the website, generated from the app's configuration.
 - Every reference from one entity to another `@id` is a relationship. Everything else is a property of the entity.
 - Balachi compares the archive with the last version the server accepted, and lists the differences.
-- Only items marked publishable are included. If someone unticks an item, it's listed as deleted, so **it must disappear from the site**.
+- Only entities marked publishable are included, along with the files that belong to them. If someone unticks an entity, it's listed as deleted, so **it must disappear from the site**.
 
 ## Example
 
-A person was added, an item was renamed and got a second creator, and another item was deleted:
+A person was added, a song was renamed and got a second creator, and a photo was deleted:
 
 ```json
 {
@@ -123,7 +123,7 @@ Planned: Balachi uploads files straight to Google Cloud Storage, using links sig
 Things to plan for:
 
 - **Name stored files by their SHA-512, not their path.** Unchanged files are never sent twice, moved files are reused, and two files can't overwrite each other ([#6](https://github.com/light-garden-projects/archive-uploader/issues/6)).
-- **Two items can share a file.** Only delete one from storage when nothing uses it.
+- **Two entities can share a file.** Only delete one from storage when nothing uses it.
 - **Signed links last [up to 7 days](https://docs.cloud.google.com/storage/docs/authentication/canonical-requests).** Much shorter is safer, so sign them in small batches as the upload goes along.
 - **Audio and video need [resumable uploads](https://docs.cloud.google.com/storage/docs/resumable-uploads)**, so a dropped connection doesn't mean starting again. The backend signs the request that starts one, which must include the `x-goog-resumable: start` header. Google returns an address for the rest, which lasts a week. Anyone with that address can upload to it, so keep it out of logs.
 - **Limiting file size:** [`x-goog-content-length-range`](https://docs.cloud.google.com/storage/docs/xml-api/reference-headers) only works for ordinary `PUT` uploads. For resumable ones, check the size after the file arrives.
