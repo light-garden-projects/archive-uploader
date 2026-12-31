@@ -43,6 +43,6 @@ Items are private until someone marks them publishable. Keep it that way.
 5. **If it's a reference:** set its list in [`field-vocabularies.ts`](../src/config/field-vocabularies.ts), and add it to `MULTI_SELECT_FIELDS` if it takes several.
 6. **Optional:** column width in `table-column-layout.ts` (keys must be lowercase or they're ignored), automatic value in `field-rules.ts`.
 7. **If it uses a new prefix:** add the prefix to `CONTEXT_SHEET` in `types.ts`.
-8. Run `npm run check` and `npm run help:build`.
+8. Run `npm run check` and `npm run help:build`. The build fails if a field has no description, or a reference doesn't say what it points to, because the [data format page](https://light-garden-projects.github.io/archive-uploader/data-format/) for developers lists them all. If the field holds a date, number or true/false value, add it to `VALUE_KINDS` in [`help-site/data-format.ts`](../help-site/data-format.ts).
 
 Existing archives keep their old columns, so code must cope with a column being missing.

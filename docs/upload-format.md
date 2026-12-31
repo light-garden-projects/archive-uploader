@@ -8,6 +8,7 @@ Balachi can already produce the changes. Press 🌐 and it writes them to `.publ
 
 An archive is a set of **entities** (people, places, items, files, collections) and **relationships** between them. Both come from an [RO-Crate](https://www.researchobject.org/ro-crate/), a JSON-LD file that Balachi generates from the archive's spreadsheets.
 
+- [Every field and relationship](https://light-garden-projects.github.io/archive-uploader/data-format/) is listed on the website, generated from the app's configuration.
 - Every reference from one entity to another `@id` is a relationship. Everything else is a property of the entity.
 - Balachi compares the archive with the last version the server accepted, and lists the differences.
 - Only items marked publishable are included. If someone unticks an item, it's listed as deleted, so **it must disappear from the site**.

@@ -33,7 +33,9 @@ import {
   type ControlledVocabularySource,
 } from '../src/config/field-vocabularies'
 import { buildContributions } from './contributions'
+import { buildDataFormat } from './data-format'
 import { buildDownload } from './download'
+import { escapeHtml } from './html'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const HELP_DIR = __dirname
@@ -81,18 +83,9 @@ const VOCAB_SHEET_LABEL: Record<ControlledVocabularySource, string> = {
   Organization: dataTypeLabels.Organization.label,
 }
 
-function escapeHtml(value: string): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function renderField(fieldName: string): string {
-  const label = escapeHtml(getFieldDisplayLabel(fieldName))
-  const description = getFieldDescription(fieldName)
+function renderField(fieldName: string, type: ItemDataType): string {
+  const label = escapeHtml(getFieldDisplayLabel(fieldName, type))
+  const description = getFieldDescription(fieldName, type)
   const vocab = getControlledVocabularyForField(fieldName)
   const isMulti = isMultiSelectField(fieldName)
 
@@ -129,8 +122,12 @@ function renderField(fieldName: string): string {
     .join('\n')
 }
 
-function renderGroup(title: string, fields: string[]): string {
-  const fieldsHtml = fields.map(renderField).join('\n')
+function renderGroup(
+  title: string,
+  fields: string[],
+  type: ItemDataType,
+): string {
+  const fieldsHtml = fields.map((field) => renderField(field, type)).join('\n')
   return [
     '      <div class="field-group">',
     `        <h4 class="field-group-title">${escapeHtml(title)}</h4>`,
@@ -148,11 +145,11 @@ function renderEntity(type: ItemDataType, open: boolean): string {
   const leftovers = fields.filter((f) => !claimed.has(f))
 
   const groupsHtml = grouped
-    .map((g) => renderGroup(g.def.label, g.fields))
+    .map((g) => renderGroup(g.def.label, g.fields, type))
     .join('\n')
 
   const leftoversHtml = leftovers.length
-    ? renderGroup('Other fields', leftovers)
+    ? renderGroup('Other fields', leftovers, type)
     : ''
 
   return [
@@ -233,6 +230,7 @@ async function main(): Promise<void> {
 
   await buildContributions(OUT_DIR, HELP_DIR)
   buildDownload(OUT_DIR, HELP_DIR)
+  buildDataFormat(OUT_DIR, HELP_DIR)
 }
 
 main().catch((err) => {
